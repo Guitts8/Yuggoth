@@ -34,6 +34,8 @@ var _t := 0.0
 var _ir := 0.0
 var _onde := Vector3.ZERO
 var _player: Player
+## As `changes` já entraram (uma vez só).
+var _aceso := false
 
 
 func can_interact(by: Node) -> bool:
@@ -89,13 +91,14 @@ func _on_interact(by: Node) -> void:
 	if not is_inside_tree():
 		return
 
-	# Pega: o fogo nasce no meio e cresce.
-	if fogo:
-		fogo.intensidade = 0.04
-	_acender()
-	var pegar := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	if fogo:
-		pegar.tween_property(fogo, ^"intensidade", 1.0, PEGAR)
+	# Pega: o fogo nasce no meio e cresce (se já não pegou: o F2 de teste acende
+	# de uma vez, e o fogo não volta ao começo).
+	if not _aceso:
+		if fogo:
+			fogo.intensidade = 0.04
+		_acender()
+		if fogo:
+			create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN).tween_property(fogo, ^"intensidade", 1.0, PEGAR)
 	await _esperar(0.6)
 	# O fósforo volta para a mão e é sacudido até apagar.
 	var voltar := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -127,6 +130,9 @@ func _on_interact(by: Node) -> void:
 
 ## As `changes` (a flag que mostra o fogo), sem o som (o fósforo já tocou).
 func _acender() -> void:
+	if _aceso:
+		return
+	_aceso = true
 	var s := som
 	som = null
 	super._on_interact(_player)

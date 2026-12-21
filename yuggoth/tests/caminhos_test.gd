@@ -53,7 +53,7 @@ func _ready() -> void:
 	# O macaco também tem o seu (um por semente): roda junto com os caminhos e com
 	# outros macacos.
 	var so := OS.get_environment("CAMINHOS").split(",", false)
-	SaveSystem.save_path = SAVE_CAMINHOS.replace("caminhos", "macaco_" + OS.get_environment("SEMENTE")) if "macaco" in so else SAVE_CAMINHOS
+	SaveSystem.save_path = SAVE_CAMINHOS.replace("caminhos", "macaco_" + OS.get_environment("SEMENTE")) if ("macaco" in so or "macaco_fazenda" in so) else SAVE_CAMINHOS
 	SaveSystem.delete_save()
 	Settings.settings_path = SETTINGS_CAMINHOS
 	DirAccess.remove_absolute(SETTINGS_CAMINHOS)
@@ -74,10 +74,11 @@ func _ready() -> void:
 	# O macaco é longo (o jogo inteiro): só quando pedido (CAMINHOS=macaco).
 	for parte: Callable in [_textos, _modais_no_meio_das_cenas, _menu_no_meio_do_dia, _escada_com_a_carta,
 			_diario_vazio, _noite_sem_fogo, _estranhezas, _exame_na_ligacao_de_keene, _diario_na_ligacao_de_keene, _continuar_em_boston,
-			_legenda_presa, _depuracao_no_meio_das_cenas, _menu_no_fim_da_demo, _menu_pelo_teclado, _abertura_do_livro,
-			_acessibilidade, _menu_pelo_mouse, _prologo_fora_do_roteiro, _boston_em_todas_as_ordens, _macaco]:
+			_legenda_presa, _depuracao_no_meio_das_cenas, _menu_no_fim_da_demo, _fazenda_fora_do_roteiro,
+			_menu_no_meio_da_noite, _depuracao_na_fazenda, _menu_pelo_teclado, _abertura_do_livro,
+			_acessibilidade, _menu_pelo_mouse, _prologo_fora_do_roteiro, _boston_em_todas_as_ordens, _macaco, _macaco_fazenda]:
 		var nome := parte.get_method().trim_prefix("_")
-		if (so.is_empty() and nome != "macaco") or nome in so:
+		if (so.is_empty() and not nome.begins_with("macaco")) or nome in so:
 			print("-- %s" % parte.get_method())
 			await parte.call()
 
@@ -722,6 +723,260 @@ func _menu_no_fim_da_demo() -> void:
 		_check(faz.balde.visible and faz.player.input_enabled and not Events.is_modal_open, "Akeley com o balde, e anda")
 
 
+# --- 7f. A fazenda fora do roteiro (sessão de tester 4) ----------------------------------------
+
+## O Interlúdio pelo F4 (o estado do fim do Dia 6, 2 de setembro); espera a descida
+## do céu acabar, se pedido.
+func _interludio(esperar_descida := true) -> Fazenda:
+	await get_node(^"/root/Depuracao").interludio()
+	Engine.time_scale = 8.0
+	await _frames(3)
+	var faz := root.get(&"_level") as Fazenda
+	if faz and esperar_descida:
+		await _until(func() -> bool: return not faz.descendo, 40.0)
+		await _frames(2)
+	return faz
+
+
+## Põe Akeley em `de`, mira a área (ou `alvo`) e aperta E; se a mira não a pegou,
+## usa direto (e diz o que pegou). Não espera a ação acabar.
+func _usar(p: Player, area: Interactable, de: Vector3, alvo := Vector3.INF) -> bool:
+	p.global_position = de
+	p.velocity = Vector3.ZERO
+	await _mirar(p, area.global_position if alvo == Vector3.INF else alvo)
+	var mirou := p._target == area
+	if mirou:
+		await _press(&"interagir")
+	else:
+		print("   (a mira em %s pegou %s)" % [area.name, p.ray.get_collider()])
+		area.interact(p)
+	return mirou
+
+
+## A fazenda como um jogador que não segue o roteiro: a pausa na descida e no meio
+## das cenas, o Tab (sem dossiê), a rotina e a preparação fora de ordem, Yautja sem
+## chamar, a noite com os tiros de trás para a frente.
+func _fazenda_fora_do_roteiro() -> void:
+	var faz := await _interludio(false)
+	_check(faz != null, "F4: o Interlúdio")
+	if faz == null:
+		return
+	var p := faz.player
+	# A pausa no meio da descida do céu.
+	await _until(func() -> bool: return faz._camera_ceu != null, 10.0)
+	await _seconds(0.5)
+	await _press(&"ui_cancel")
+	var pausou := pause.visible and get_tree().paused
+	if pause.visible:
+		await _seconds(0.3)
+		await _press(&"ui_cancel")
+	_check(pausou and not pause.visible and not get_tree().paused, "na descida do céu, o Esc abre e fecha a pausa")
+	await _until(func() -> bool: return not faz.descendo, 60.0)
+	_check(p.camera.current and p.input_enabled and faz.balde.visible, "depois da pausa, a descida chega aos olhos de Akeley, com o balde")
+	await _press(&"dossie")
+	_check(not dossie.visible and not Events.is_modal_open, "como Akeley, o Tab não abre o dossiê")
+
+	# A rotina: a pausa no meio da ração; o celeiro antes da lenha; a caixa de
+	# correio com a braçada nos braços; Yautja sem chamar.
+	var r := faz.rotina
+	await _until(func() -> bool: return r._ativa, 20.0)
+	var livre_r := func() -> bool: return not r._ocupado and p.input_enabled
+	await _usar(p, r.por_racao, Vector3(1.9, 0, -6.45), Vector3(1.7, 0.4, -7.2))
+	await _seconds(0.4)
+	await _press(&"ui_cancel")
+	var pausou_r := pause.visible
+	if pause.visible:
+		await _seconds(0.3)
+		await _press(&"ui_cancel")
+	await _until(livre_r, 40.0)
+	_check(pausou_r and p.input_enabled and r.etapa == Rotina.Etapa.AGUA and r.racao_gamela.scale.x > 0.9,
+		"despejando a ração, a pausa abre e fecha; a ração acaba na gamela e ele anda")
+	await _usar(p, r.bombear, Vector3(5.4, 0, -11.6))
+	await _until(livre_r, 30.0)
+	await _usar(p, r.encher_bebedouro, Vector3(3.5, 0, -9.85), Vector3(2.9, 0.5, -9.85))
+	await _until(livre_r, 30.0)
+	await _usar(p, r.fechar_celeiro, Vector3(-15.0, 0, -5.5))
+	await _until(livre_r, 30.0)
+	_check(r.celeiro_feito and r.etapa == Rotina.Etapa.LIVRE, "o celeiro antes da lenha: a rotina espera a lenha")
+	await _usar(p, r.pegar_lenha, Vector3(-11.0, 0, 3.6))
+	await _until(livre_r, 30.0)
+	await _usar(p, r.abrir_caixa, Vector3(26.6, 0, 2.4))
+	await _until(livre_r, 40.0)
+	_check(r.caixa_feita and r.bracada.visible and r.etapa == Rotina.Etapa.LIVRE, "a caixa de correio com a braçada nos braços")
+	await _usar(p, r.por_lenha, Vector3(2.5, 0.6, 3.7))
+	await _until(func() -> bool: return r.etapa == Rotina.Etapa.CHAMAR, 40.0)
+	# Sem chamar Yautja: em meio minuto acaba do mesmo jeito.
+	await _until(func() -> bool: return r.etapa == Rotina.Etapa.FIM, 80.0)
+	await _seconds(1.0)
+	_check(r.etapa == Rotina.Etapa.FIM and not is_instance_valid(r._chamar) and p.input_enabled, "sem chamar Yautja, a rotina acaba sozinha")
+
+	# A preparação de trás para a frente: os cães soltos primeiro, o telefone duas
+	# vezes, o rifle pela metade, a pausa acendendo a lareira, os lampiões e as
+	# venezianas, e só então os últimos cartuchos.
+	var pr := faz.preparacao
+	await _until(func() -> bool: return pr._ativa, 60.0)
+	var livre_p := func() -> bool: return not pr._ocupado and p.input_enabled
+	await _usar(p, pr.soltar_caes, Vector3(-0.3, 0, -6.2), Vector3(-0.35, 0.6, -7.0))
+	await _until(livre_p, 30.0)
+	_check(pr.caes_soltos and faz.get_node("Caes").modo == Matilha.Modo.SOLTOS and not pr.feita, "os cães soltos primeiro")
+	for k in 2:
+		await _usar(p, pr.telefone, Vector3(2.4, 0.6, 0.3))
+		await _until(livre_p, 30.0)
+	_check(pr.telefone.collision_layer != 0 and p.input_enabled, "o telefone, duas vezes: mudo, e ainda à mão")
+	await _usar(p, pr.pegar_rifle, Vector3(-1.0, 0.6, -4.2))
+	await _until(livre_p, 30.0)
+	for k in 2:
+		await _usar(p, pr.carregar_rifle, Vector3(-1.4, 0.6, -3.2))
+		await _until(livre_p, 30.0)
+	_check(pr.cartuchos == 2 and pr.rifle.visible and pr.carregar_rifle.collision_layer != 0, "o rifle pela metade (2 de 4)")
+	await _usar(p, pr.acender_lareira, Vector3(3.0, 0.6, 2.9))
+	await _seconds(0.6)
+	await _press(&"ui_cancel")
+	var pausou_l := pause.visible
+	if pause.visible:
+		await _seconds(0.3)
+		await _press(&"ui_cancel")
+	await _until(func() -> bool: return pr.lareira_acesa and p.input_enabled, 40.0)
+	_check(pausou_l and pr.lareira_acesa and p.input_enabled and not pr.feita, "acendendo a lareira, a pausa abre e fecha; o fogo pega")
+	await _usar(p, pr.lampioes[0], Vector3(4.6, 0.6, 3.25))
+	await _until(func() -> bool: return pr.lampioes[0].aceso and p.input_enabled, 20.0)
+	for l in pr.lampioes:
+		if not l.aceso:
+			l.interact(p)
+			await _until(func() -> bool: return l.aceso and p.input_enabled, 20.0)
+	for v in pr.venezianas:
+		if not v.fechada:
+			v.interact(p)
+			await _until(func() -> bool: return p.input_enabled, 20.0)
+	await _frames(3)
+	_check(not pr.feita and pr._falta() == &"rifle", "luzes e venezianas feitas: ainda falta o rifle")
+	for k in 2:
+		await _usar(p, pr.carregar_rifle, Vector3(-1.4, 0.6, -3.2))
+		await _until(livre_p, 30.0)
+	_check(pr.feita and pr.cartuchos == Preparacao.CARTUCHOS, "o último cartucho fecha a preparação")
+
+	# A noite: a pausa no cochilo; com as luzes acesas não se atira; os tiros da
+	# sala para o escritório (de trás para a frente).
+	var n := faz.noite_telhado
+	await _until(func() -> bool: return n.etapa == NoiteTelhado.Etapa.SENTAR, 30.0)
+	await _usar(p, n.sentar, Vector3(2.7, 0.6, 4.2))
+	await _until(func() -> bool: return n.etapa == NoiteTelhado.Etapa.ESPERA and p.seated and not p.conduzido, 30.0)
+	await _seconds(4.0)
+	await _press(&"ui_cancel")
+	var pausou_n := pause.visible
+	if pause.visible:
+		await _seconds(0.3)
+		await _press(&"ui_cancel")
+	await _until(func() -> bool: return n.etapa == NoiteTelhado.Etapa.APAGAR, 200.0)
+	await _frames(3)
+	_check(pausou_n and n.etapa == NoiteTelhado.Etapa.APAGAR and p.input_enabled and not p.seated,
+		"a pausa no cochilo; depois, as balas, e o jogo é dele")
+	_check(n.atirar.all(func(a: Interactable) -> bool: return a.collision_layer == 0) and n.apagar[1].collision_layer == 0,
+		"com a luz do escritório acesa: nem seteira nem o lampião da sala")
+	await _usar(p, n.apagar[0], Vector3(4.6, 0.6, 3.25))
+	await _until(func() -> bool: return not n.apagar[0].aceso and p.input_enabled, 10.0)
+	_check(n.etapa == NoiteTelhado.Etapa.TIROS and n.atirar[3].collision_layer == 0 and n.atirar[2].collision_layer == 0,
+		"com a luz da sala acesa, as seteiras de lá esperam")
+	await _usar(p, n.apagar[1], Vector3(3.4, 0.6, -2.6))
+	await _until(func() -> bool: return not n.apagar[1].aceso and p.input_enabled, 10.0)
+	var de_pe := [Vector3(4.55, 0.6, 4.8), Vector3(4.6, 0.6, 4.55), Vector3(4.55, 0.6, -2.6), Vector3(4.6, 0.6, -4.55)]
+	for i: int in [3, 2, 1, 0]:
+		await _usar(p, n.atirar[i], de_pe[i])
+		await _until(func() -> bool: return (not n._ocupado and p.input_enabled) or n.etapa == NoiteTelhado.Etapa.FIM, 30.0)
+	var caidos := (faz.get_node("Caes") as Matilha).caes().filter(func(c: CaoIA) -> bool: return c.caido)
+	_check(n.tiros == 4 and caidos.size() == 1 and n.etapa == NoiteTelhado.Etapa.FIM, "de trás para a frente: os quatro tiros, um ganido (%d)" % caidos.size())
+	await _until(func() -> bool: return main_menu.visible, 120.0)
+	_check(main_menu.visible and not SceneDirector.hold_black and Narrator.voz == Narrator.Voz.WILMARTH, "a fazenda fora do roteiro chega ao fim da demo")
+
+
+## Sair para o menu no meio da noite do telhado (o cheiro: a imagem turva, as
+## pálpebras de pé) e continuar: o entardecer do começo, limpo.
+func _menu_no_meio_da_noite() -> void:
+	var faz := await _interludio()
+	if faz == null:
+		_check(false, "F4: o Interlúdio")
+		return
+	faz.rotina.pular()
+	await _until(func() -> bool: return faz.preparacao._ativa, 30.0)
+	faz.preparacao.pular()
+	var n := faz.noite_telhado
+	await _until(func() -> bool: return n.etapa == NoiteTelhado.Etapa.SENTAR, 30.0)
+	n.sentar.interact(faz.player)
+	await _until(func() -> bool: return GameState.get_number(&"sonho") > 0.2, 200.0)
+	_check(GameState.get_number(&"sonho") > 0.2, "o cheiro: a imagem turva")
+	await _press(&"ui_cancel")
+	_check(pause.visible, "no cheiro, o Esc abre a pausa")
+	await root.quit_to_menu()
+	await _frames(3)
+	await _seconds(2.0)
+	var pendurados := get_tree().root.find_children("*", "Palpebras", true, false)
+	_check(main_menu.visible and not get_tree().paused and pendurados.is_empty() and is_zero_approx(GameState.get_number(&"sonho")) and root.dream_level < 0.2,
+		"saído no meio da noite: o menu, sem pálpebras nem a imagem turva %s" % [pendurados])
+	_check(Narrator.voz == Narrator.Voz.WILMARTH and _sem_legenda(), "no menu, a voz de Wilmarth e nenhuma legenda presa")
+	await root.continue_game()
+	await _until(func() -> bool: return not SceneDirector.is_busy and SceneDirector.current_level == FAZENDA, 20.0)
+	faz = root.get(&"_level") as Fazenda
+	if faz == null:
+		_check(false, "continuar: a fazenda")
+		return
+	await _until(func() -> bool: return not faz.descendo, 40.0)
+	await _seconds(1.0)
+	_check(faz.rotina.etapa == Rotina.Etapa.RACAO and faz.balde.visible and is_zero_approx(faz.noite) and faz.player.input_enabled
+		and faz.noite_telhado.etapa == NoiteTelhado.Etapa.ANTES and AudioDirector.get_ambience() == faz.som_passaros,
+		"continuar: o entardecer de novo, com os pássaros, e a rotina do começo")
+	SceneDirector.clear_level()
+
+
+## O F2 de teste na fazenda no meio de cada cena (despejando a ração, acendendo a
+## lareira, indo à poltrona): a etapa pula, e nada fica pela metade por cima da
+## seguinte.
+func _depuracao_na_fazenda() -> void:
+	var dep := get_node(^"/root/Depuracao")
+	var faz := await _interludio()
+	if faz == null:
+		_check(false, "F4: o Interlúdio")
+		return
+	var p := faz.player
+	var matilha := faz.get_node("Caes") as Matilha
+	var r := faz.rotina
+	await _until(func() -> bool: return r._ativa, 20.0)
+	r.por_racao.interact(p)
+	await _seconds(0.2)
+	dep.pular_dia()
+	Engine.time_scale = 8.0
+	await _until(func() -> bool: return faz.preparacao._ativa, 30.0)
+	# A ração anda devagar ao longo da gamela: a cena em curso acaba primeiro.
+	await _until(func() -> bool: return not r._ocupado and p.input_enabled, 40.0)
+	await _seconds(2.0)
+	_check(r.etapa == Rotina.Etapa.FIM and faz.preparacao._ativa and p.input_enabled and not r._ocupado,
+		"F2 despejando a ração: a rotina pulada, ele anda (etapa %s, preparação %s, controle %s, ocupada %s)"
+		% [Rotina.Etapa.keys()[r.etapa], faz.preparacao._ativa, p.input_enabled, r._ocupado])
+	_check(matilha.modo == Matilha.Modo.DEPOIS and not faz.balde.visible, "F2 despejando a ração: os cães não voltam a comer; sem o balde na mão (%s)" % Matilha.Modo.keys()[matilha.modo])
+	var pr := faz.preparacao
+	pr.acender_lareira.interact(p)
+	await _seconds(0.4)
+	dep.pular_dia()
+	Engine.time_scale = 8.0
+	await _until(func() -> bool: return faz.noite_telhado.etapa == NoiteTelhado.Etapa.SENTAR, 30.0)
+	# Ajoelhado, o fósforo: a cena em curso acaba (o fogo, já aceso, não recomeça).
+	await _until(func() -> bool: return p.input_enabled and not pr.acender_lareira._acendendo, 40.0)
+	await _seconds(1.0)
+	_check(pr.acender_lareira.fogo == null or pr.acender_lareira.fogo.intensidade > 0.9, "F2 acendendo a lareira: o fogo não volta ao começo")
+	_check(pr.feita and pr.lareira_acesa and p.input_enabled and not p.conduzido and is_zero_approx(p.abaixar),
+		"F2 acendendo a lareira: a preparação pulada, ele de pé e anda (feita %s, acesa %s, controle %s, conduzido %s, abaixar %.2f)"
+		% [pr.feita, pr.lareira_acesa, p.input_enabled, p.conduzido, p.abaixar])
+	var n := faz.noite_telhado
+	n.sentar.interact(p)
+	await _seconds(0.3)
+	dep.pular_dia()
+	Engine.time_scale = 8.0
+	await _until(func() -> bool: return main_menu.visible, 120.0)
+	await _seconds(1.0)
+	var pendurados := get_tree().root.find_children("*", "Palpebras", true, false)
+	_check(main_menu.visible and not get_tree().paused and pendurados.is_empty() and not SceneDirector.hold_black,
+		"F2 indo à poltrona: a noite pulada, o fim da demo, nada preso %s" % [pendurados])
+
+
 # --- 7e. O menu pelo teclado ------------------------------------------------------------------
 
 ## O Necronomicon sem mouse: as setas andam pelo sumário, Enter abre as Opções (a
@@ -1025,11 +1280,14 @@ func _boston_em_todas_as_ordens() -> void:
 ## às vezes abre a pausa ou o dossiê, ou aperta Espaço para pular a fala. Acusa: um dia
 ## que não acaba (travou), o corpo fora do mapa, a mira que não alcança o alvo,
 ## erros no log.
-func _macaco() -> void:
+func _macaco(comecar_na_fazenda := false) -> void:
 	var semente := int(OS.get_environment("SEMENTE")) if OS.has_environment("SEMENTE") else int(Time.get_unix_time_from_system()) % 100000
 	seed(semente)
 	print("   semente %d%s" % [semente, ", tom %s" % OS.get_environment("TOM") if OS.has_environment("TOM") else ""])
-	await _dia(1)
+	if comecar_na_fazenda:
+		await _interludio(false)
+	else:
+		await _dia(1)
 	var usos: Dictionary[String, int] = {}
 	var dia := 1
 	var desde := 0.0
@@ -1052,8 +1310,13 @@ func _macaco() -> void:
 			break
 		# Sem controle e sem nenhuma cena conhecida por muito tempo: travou.
 		var esc_m := root.find_child("Escritorio", true, false) as Escritorio
-		var em_algo := esc_m == null or esc_m._saindo or esc_m.selando or esc_m.postando or esc_m.em_lapso or esc_m._saltando \
-			or esc_m.calha.movendo or int(GameState.get_value(&"sonhando", 0)) != 0 or Events.is_modal_open or Narrator.is_speaking()
+		# Na fazenda (sessão de tester 4: antes, sem escritório, tudo contava como cena).
+		var faz_m := fase as Fazenda
+		var em_cena_faz := faz_m != null and (faz_m.descendo or (faz_m.rotina and faz_m.rotina._ocupado)
+			or (faz_m.preparacao and faz_m.preparacao._ocupado) or (faz_m.noite_telhado and (faz_m.noite_telhado._ocupado
+			or faz_m.noite_telhado.etapa in [NoiteTelhado.Etapa.ESPERA, NoiteTelhado.Etapa.TELHADO, NoiteTelhado.Etapa.BALAS, NoiteTelhado.Etapa.FIM])))
+		var em_algo := (esc_m == null and faz_m == null) or em_cena_faz or SceneDirector.hold_black or (esc_m != null and (esc_m._saindo or esc_m.selando or esc_m.postando or esc_m.em_lapso or esc_m._saltando \
+			or esc_m.calha.movendo or int(GameState.get_value(&"sonhando", 0)) != 0)) or Events.is_modal_open or Narrator.is_speaking()
 		if player and not player.input_enabled and not em_algo:
 			parado += (Time.get_ticks_msec() - t0) / 1000.0 * Engine.time_scale
 			if parado > 90.0:
@@ -1081,6 +1344,12 @@ func _macaco() -> void:
 	if not mira_falhou.is_empty():
 		print("   (de pé, a mira do macaco não pegou %d alvos, ex.: %s)" % [mira_falhou.size(), mira_falhou.slice(0, 5)])
 	_check(main_menu.visible, "macaco: chegou ao fim da demo")
+
+
+## O macaco só na fazenda (CAMINHOS=macaco_fazenda): do começo do Interlúdio ao
+## fim da demo, ao acaso (sessão de tester 4).
+func _macaco_fazenda() -> void:
+	await _macaco(true)
 
 
 func _estado_geral() -> String:
@@ -1240,6 +1509,7 @@ func _ir_ate(player: Player, alvo: Interactable) -> bool:
 	var space := player.get_world_3d().direct_space_state
 	var centro := (alvo.get_child(0) as Node3D).global_position
 	var chao := player.global_position.y if absf(player.global_position.y - centro.y) < 3.0 else 0.0
+	var na_fazenda := root.get(&"_level") is Fazenda
 	var pontos: Array[Vector3] = []
 	for h: float in [1.62]:
 		for r: float in [0.6, 0.9, 1.2, 0.4]:
@@ -1248,15 +1518,20 @@ func _ir_ate(player: Player, alvo: Interactable) -> bool:
 				pontos.append(Vector3(centro.x + cos(ang) * r, chao + h, centro.z + sin(ang) * r))
 	pontos.shuffle()
 	for origem in pontos:
-		if origem.distance_to(centro) > 1.9:
-			continue
 		var pe := Vector3(origem.x, chao, origem.z)
-		if not player.livre(pe):
-			continue
 		# Só onde há chão (sessão de tester 2: posto além da fresta da porta do
 		# rapaz, em Boston, onde o jogador não chega a pé, caía no vazio).
 		var chao_q := PhysicsRayQueryParameters3D.create(pe + Vector3.UP * 0.3, pe + Vector3.DOWN * 0.5, 1, [player.get_rid()])
-		if space.intersect_ray(chao_q).is_empty():
+		if na_fazenda or space.intersect_ray(chao_q).is_empty():
+			# Na fazenda (sessão de tester 4: o assoalho da casa fica 0,6 m acima do
+			# quintal, e o terreno continua por baixo dele), o chão logo abaixo do alvo.
+			var baixo := PhysicsRayQueryParameters3D.create(Vector3(origem.x, centro.y + 0.2, origem.z), Vector3(origem.x, centro.y - 2.2, origem.z), 1, [player.get_rid()])
+			var hit := space.intersect_ray(baixo)
+			if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
+				continue
+			pe.y = (hit.position as Vector3).y
+			origem.y = pe.y + 1.62
+		if origem.distance_to(centro) > 1.9 or not player.livre(pe):
 			continue
 		var q := PhysicsRayQueryParameters3D.create(origem, centro, 3, [player.get_rid()])
 		q.collide_with_areas = true

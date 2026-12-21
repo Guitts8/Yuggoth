@@ -34,6 +34,7 @@ $godot = "C:\Users\raul.silva\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7
 # O macaco: um jogador ao acaso joga a demo inteira (~15 min); SEMENTE repete as escolhas
 $env:CAMINHOS = "macaco"; $env:SEMENTE = "1"; & $godot --headless --path yuggoth res://tests/caminhos_test.tscn
 # TOM=-1/0/1: o macaco responde a Akeley sempre nesse tom (as respostas de ponta a ponta)
+# CAMINHOS=macaco_fazenda: o macaco só na fazenda, do começo do Interlúdio ao fim da demo (~5 min)
 
 # O alcance da fazenda (playtest 12; ~3 min): chega-se a pé e com a mira a toda área da rotina,
 # da preparação e da noite? algum cômodo fechado por móveis? MAPA=x0,z0,x1,z1,y desenha o que se

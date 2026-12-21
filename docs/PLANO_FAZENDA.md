@@ -317,6 +317,47 @@ Feito:
 - (antes) Se a Baixa ainda não chegar perto dos 60 fps: o bosque (129 mil
   triângulos, 37% da fazenda; copas sem sombra ou mais simples de longe) e a física
   dos cães (5–7 ms por passo).
+- ✅ **A física dos cães, medida de novo** (2026-12-21, sem desenhar —
+  `tests/_tmp_perf`, descartável): cronometrado só o `_physics_process` deles, os
+  doze custam **1,1–3,5 ms por passo** (60 por segundo); o resto da física da
+  fazenda, ~1 ms. O ruído do processador do notebook (a frequência que muda) é do
+  tamanho das diferenças: a mesma configuração deu 0,6 e 2,3 ms em duas rodadas, e
+  `max_slides` 2 contra 6 não mostrou ganho. Feito só o que é certo: **o cão parado
+  no chão não chama `move_and_slide`** (`CaoIA._assentado`: sentado, deitado, de pé
+  à toa — quase sempre; posto noutro lugar fora da vista, assenta primeiro). O teste
+  de fumaça confere Conan no assoalho, sem flutuar. Mais que isso (cães longe
+  pensando menos vezes) só se o playtest 12 mostrar que o processador é o gargalo —
+  na placa integrada, o mais provável é a placa.
+
+## A sessão de tester 4 (2026-12-21)
+Enquanto o usuário não jogava o playtest 12 (*"enquanto eu não consigo fazer o
+playtest 12, o que você poderia fazer?"* — *"pode fazer tudo"*): a fazenda como um
+jogador que não segue o roteiro. Partes novas do `caminhos_test`:
+- `_fazenda_fora_do_roteiro`: a pausa no meio da descida do céu, da ração, da
+  lareira e do cochilo; o Tab (sem dossiê); o celeiro antes da lenha e a caixa de
+  correio com a braçada nos braços; Yautja sem chamar (a rotina acaba sozinha em
+  meio minuto); a preparação de trás para a frente (os cães soltos primeiro, o
+  telefone duas vezes, o rifle pela metade, os lampiões, e só então os últimos
+  cartuchos); com as luzes acesas, nem seteira nem o lampião da sala; os quatro
+  tiros da sala para o escritório (o ganido no terceiro, de qualquer janela) e o fim.
+- `_menu_no_meio_da_noite`: sair para o menu no cheiro (a imagem turva, as pálpebras
+  de pé) — o menu limpo, a voz de Wilmarth —, e continuar: o entardecer do começo,
+  com os pássaros.
+- `_depuracao_na_fazenda`: o F2 no meio de cada cena.
+- **O macaco na fazenda** (`CAMINHOS=macaco_fazenda`): começa no Interlúdio e joga a
+  fazenda até o fim da demo, ao acaso; antes, sem escritório, a detecção de
+  "travou" nunca disparava lá (agora conhece as cenas da fazenda), e a mira do
+  macaco achava o chão do quintal debaixo do assoalho da casa (agora o chão logo
+  abaixo do alvo). Onze sementes, todas até o fim, sem falha.
+
+Achados e corrigidos (os dois só com o F2 de teste; nada que o jogador alcance):
+- ✅ F2 despejando a ração: a cena em curso seguia depois da rotina pulada e punha os
+  cães para comer **por cima** da preparação. Agora ela para ali (`Rotina._racao`).
+- ✅ F2 acendendo a lareira: o fósforo em curso reacendia o fogo do zero (a chama
+  voltava a 0,04) e aplicava a flag de novo. Agora `AcenderLareira` acende uma vez
+  só (`_aceso`).
+
+Nenhum bug do jogo de verdade: a fazenda aguenta a pausa, o menu e a ordem trocada.
 
 ## As fases (em ordem)
 1. ✅ **F1 — A planta em bloco** (2026-10-10, enquanto o usuário não podia jogar o
