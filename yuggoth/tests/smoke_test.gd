@@ -1362,6 +1362,13 @@ func _preparacao(faz: Fazenda) -> void:
 	var deitado := func() -> bool: return conan.visual.pose == Cao.Pose.DEITADO and conan.global_position.distance_to(matilha.fogo) < 0.5
 	await _until(deitado, 40.0)
 	_check(deitado.call(), "Conan deitado diante do fogo %s" % conan.global_position)
+	# Posto ali fora da vista e parado (o cão parado não chama a física): no
+	# assoalho, sem flutuar.
+	await _seconds(1.0)
+	var chao_q := PhysicsRayQueryParameters3D.create(conan.global_position + Vector3.UP * 0.3, conan.global_position + Vector3.DOWN * 1.0, 1)
+	var chao_hit := conan.get_world_3d().direct_space_state.intersect_ray(chao_q)
+	_check(not chao_hit.is_empty() and absf(conan.global_position.y - (chao_hit.position as Vector3).y) < 0.03,
+		"Conan no assoalho, sem flutuar (%.3f acima)" % (conan.global_position.y - (chao_hit.get("position", Vector3.ZERO) as Vector3).y))
 	await _noite(faz)
 
 

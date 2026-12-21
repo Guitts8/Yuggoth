@@ -45,6 +45,8 @@ var _latir := 0.0
 var _empacado := 0.0
 ## Conan já passou pela `passagem_do_fogo` (volta a falso quando sai da casa).
 var _passou := false
+## Onde o corpo estava no último passo de física (parado ali, não precisa dele).
+var _assentado := Vector3.INF
 var _voz: AudioStreamPlayer3D
 var _rng := RandomNumberGenerator.new()
 
@@ -84,7 +86,16 @@ func _physics_process(delta: float) -> void:
 	var k := 1.0 - exp(-6.0 * delta)
 	velocity.x = lerpf(velocity.x, plano.x, k)
 	velocity.z = lerpf(velocity.z, plano.z, k)
-	move_and_slide()
+	# Parado no chão (sentado, deitado, de pé à toa — quase sempre), não pede nada
+	# à física: o move_and_slide de doze cães pesava no passo (desempenho da
+	# fazenda, 2026-12-21). Posto noutro lugar (fora da vista: `_seguir`,
+	# `_chegar`), assenta no chão primeiro.
+	var quieto := absf(velocity.x) + absf(velocity.z) < 0.03
+	if plano == Vector3.ZERO and quieto and is_on_floor() and global_position == _assentado:
+		velocity = Vector3.ZERO
+	else:
+		move_and_slide()
+		_assentado = global_position if is_on_floor() else Vector3.INF
 	# Empacado (uma parede, outro cão): desiste do alvo e pensa de novo.
 	var anda := Vector2(velocity.x, velocity.z).length()
 	if plano != Vector3.ZERO and anda < 0.15:
