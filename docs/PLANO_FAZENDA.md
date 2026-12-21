@@ -1010,6 +1010,178 @@ primeiro só em som, de onde vem e por onde anda, e a frase aparece depois
   preparação; uma tosse e uma respiração gravadas (não há CC0 boa de tosse em
   `audio/foley/FONTES.md`).
 
+## O resto do Interlúdio — proposta para decidir (2026-12-21)
+Pedido do usuário: *"faça o resto do Interlúdio primeiro"* (a primeira pergunta de
+`docs/PLANO_ATO2.md`: antes do Ato II). São os beats 4–8 do GDD §5.1a, na mesma
+fazenda, como Akeley. **A mesma ideia que amarra a noite do telhado:** o jogador já
+leu as três últimas cartas no Dia 6 e sabe o que vai acontecer; as frases delas
+aparecem na letra de Akeley **depois** do que contam, como eco (`NoiteTelhado._eco`).
+Nada do que o jogador faz salva Akeley.
+
+**A cronologia do livro** (📖 cap. IV–V; as cartas chegam a Arkham dois dias depois):
+- **Segunda, 3 de setembro, de manhã** (a carta de segunda): poças de sangue no
+  quintal ao lado de poças de *"uma coisa verde e pegajosa"* com o pior cheiro;
+  ele sobe ao telhado e acha mais; **cinco cães mortos, um com um tiro nas costas**;
+  põe as vidraças que os tiros quebraram; vai a Brattleboro buscar mais cães (*"os
+  homens do canil devem achar que estou louco"*); escreve o P.S.
+- **Segunda à noite** (a carta de terça): nuvens, sem lua; *"falaram comigo —
+  falaram com aquela maldita voz zumbida"*, por cima dos latidos, e quando os cães a
+  abafaram *"uma voz humana os ajudou"*; ele diz que não vai.
+- **Terça, 4**: mais seis cães mortos; dirigindo até Brattleboro, sente *"presenças
+  por todo o trecho de mata da estrada"*; escreve a carta de terça. Na volta, a
+  **carta datilografada *deles***, carimbo de Bellows Falls, que o carteiro rural
+  deixou na caixa (*"diz o que querem fazer comigo — não posso repetir"*).
+- **Quarta, 5, de manhã** (a carta de quarta): junto ao canil, **uma das coisas,
+  morta** — um cão a pegou; ele a leva ao **galpão de lenha** para provar tudo, ela
+  **evapora** em poucas horas; a **fotografia** revelada não mostra nada além do
+  galpão. Walter Brown sumiu. As **máscaras** para ele e os cães, os químicos (o gás
+  é a penúltima carta); o xerife, a última. Escreve de Brattleboro, na agência do
+  correio.
+- **Quarta à noite** (a carta datilografada de quinta, 6): *"em resposta a certos
+  sinais, admiti em casa um mensageiro dos de Fora — um ser humano"*. O fim.
+
+### 4. A manhã do sangue (segunda, ~3 min)
+- Começa no escuro do fim da noite do telhado: a luz cinzenta entrando pelas frestas
+  das venezianas, o relógio, os pássaros **não** voltam (a regra: manhã tensa).
+- **O quintal:** as poças de sangue escuro e as da gosma verde lado a lado (decalques
+  no chão, brilho úmido, moscas — o som), o cheiro de novo (a imagem turva um pouco
+  quando se chega perto). Frase depois: *"de manhã encontrei grandes poças de sangue
+  no quintal, ao lado de poças de uma coisa verde e pegajosa..."*
+- **Os cinco cães** caídos no quintal, onde a noite os deixou (o do terceiro tiro,
+  com o tiro nas costas, perto da janela da sala). "Examinar" o de costas: *"receio
+  ter acertado um por mirar baixo demais, pois ele levou o tiro nas costas."*
+- **O telhado:** a escada de mão encostada no puxado baixo, "Subir ao telhado" (a
+  câmera sobe, conduzida); lá em cima, mais gosma e telhas arrancadas; de lá se vê o
+  vale. 💭
+- **As vidraças:** a do escritório estourada; "Pôr a vidraça" (o vidro novo, a
+  massa) — *"agora estou pondo as vidraças que os tiros quebraram"*.
+- **Enterrar os cães** 💭? (o livro não diz o que fez com eles) — pergunta abaixo.
+- Ele sai de Ford para Brattleboro: fora de cena (o motor que pega, que se afasta).
+
+### 5. "Falaram comigo" (segunda à noite, ~3 min)
+- A tarde passa como no escritório (sem tela preta: o céu pela janela, o relógio);
+  os cães novos no cercado, estranhos ao lugar (outro pelo, outros nomes nas
+  plaquinhas, pendurados por cima dos dos mortos 💭).
+- Ele fecha as venezianas, acende o lampião, senta com o rifle. Os cães latem lá
+  fora — e **por cima dos latidos, a voz zumbida** (a do disco, o bus Whisper),
+  vinda de fora da janela, que muda de lugar; legendas **parciais**, cortadas pelos
+  latidos ([sussurro]/[ilegivel]); quando os latidos a abafam, **uma voz humana**
+  (a de Noyes, a mesma do disco) repete devagar.
+- **A resposta:** uma escolha de fala, todas a mesma recusa em palavras diferentes
+  (*"Não vou."* · *"Não do jeito que vocês querem."* · ficar calado) — o livro: *"disse
+  a eles que não iria"*. A escolha vira flag (para os finais).
+- Frases depois: *"Falaram comigo ontem à noite..."*, *"não me deixam mais chegar à
+  Califórnia — querem me levar vivo..."*
+
+### 6. A terça (~2 min, quase só som e eco)
+- De manhã, os seis cães novos mortos (um plano curto: a porteira aberta, o silêncio
+  do cercado) — *"Mais seis cães mortos"*.
+- **A estrada até Brattleboro** fora de cena, como na segunda (o Ford sai); a frase
+  *"senti presenças por todo o trecho de mata da estrada"*.
+- **A caixa de correio**, na volta, ao entardecer — a mesma interação da rotina, mas
+  agora ela **tem uma carta**: datilografada, carimbo de Bellows Falls. Ler: a letra
+  de máquina, e o que ela diz **não se lê** (`[ilegivel]`, como a 2ª carta no Dia 2:
+  *"diz o que querem fazer comigo — não posso repetir"*). Vai para a mesa dele.
+
+### 7. A coisa morta (quarta de manhã, ~3 min)
+- Brutus late junto ao canil, insistente. Lá, **a coisa**: o mi-go morto (`Migo`,
+  caído, uma asa rasgada, a gosma verde) — *"um grande caranguejo com uma porção de
+  anéis carnosos piramidais, ou nós de uma coisa grossa e fibrosa coberta de antenas,
+  onde a cabeça de um homem estaria"*. Tocar (*"vi e toquei uma das coisas"*): a
+  imagem treme.
+- **Levá-la ao galpão de lenha:** diante da câmera, como o balde (sem mãos), pesada
+  e mole; deitá-la no cepo.
+- **Fotografar:** a câmera dele (a do Dia 2, com a pera do disparador) no tripé:
+  "Fotografar". 💭 E **revelar**: a câmara escura no porão ou no banheiro — a bandeja,
+  a luz vermelha, a cópia que aparece no papel: **o galpão vazio**, o cepo, nada mais
+  (a foto que o jogador verá no Dia 7 / Ato III; feita pela `tools/fotografar.tscn`).
+- **Ela evapora:** de volta ao galpão (depois de revelar), só uma mancha que seca e
+  some — *"evaporou toda em poucas horas. Nada restou."*
+- As **máscaras**: na despensa, a dele e as dos cães sobre a bancada, os frascos dos
+  químicos — só para ver (a carta de quarta).
+- Ele vai a Brattleboro escrever (fora de cena); Walter Brown sumiu (a frase).
+
+### 8. 💭 A carta verdadeira (quarta, fim da tarde, ~2 min) — GDD, pergunta abaixo
+- Na mesa do escritório dele, Akeley escreve a carta que nunca vai mandar (o texto do
+  GDD: *"Não venha, Wilmarth. Se receber algo com meu nome depois disto, não
+  acredite..."*), na letra dele, escrita como o diário de Wilmarth (a pena que corre).
+- **Onde escondê-la:** três lugares (atrás do relógio da sala, numa bota no quarto,
+  sob uma tábua solta do galpão) → flag `esconderijo_carta` (o Ato III, Cena D).
+
+### 9. O mensageiro (quarta à noite, ~2 min)
+- A casa às escuras, um lampião. **Os cães que restam, calados** — quietos demais.
+- **Os sinais** (o livro: *"em resposta a certos sinais"*): três luzes que piscam na
+  mata da encosta, e o zumbido baixo; 💭 ele responde acendendo e apagando o lampião
+  na janela (ou não responde — a mesma coisa acontece).
+- **Batem à porta.** Uma voz humana, cordial: *"Sr. Akeley? Somos amigos. Viemos só
+  conversar."* — **a voz de Noyes**, a do disco. Ao tocar a maçaneta, ou depois de
+  40 s, **o lampião se apaga sozinho**. Silêncio. Fim do Interlúdio.
+- Depois: o corte para o escritório de Wilmarth (o Dia 7 — pergunta abaixo).
+
+### O que precisa ficar excelente
+| Peso | O quê | Por quê |
+|---|---|---|
+| A | **A coisa morta** (o mi-go caído: a carapaça, os anéis carnosos piramidais, as antenas, a asa rasgada, a gosma) | Vista de perto, levada nos braços; o livro a descreve com cuidado. |
+| A | **Os cães mortos** (poses de caídos, sangue) | Cinco no quintal, e o do tiro nas costas examinado. |
+| A | **O sangue e a gosma verde** no chão e no telhado | A manhã inteira. |
+| B | A câmera de fole no tripé, a câmara escura (bandeja, luz vermelha, a cópia) | A foto que não mostra nada. |
+| B | A carta datilografada deles; as máscaras de gás | Lidas e vistas de perto. |
+| B | A escada de mão; as telhas arrancadas; a vidraça nova | O telhado e as janelas. |
+| C | Os cães novos (outros pelos), os sinais na mata, a porta e a voz | Fundo e som. |
+
+### Tempo
+~15 min: a manhã (3) + a noite das vozes (3) + a terça (2) + a coisa morta (3) + a
+carta (2) + o mensageiro (2).
+
+### A demo e o resto
+A demo pública continua acabando no escuro depois dos tiros; o jogo completo segue
+para a manhã. 💭 Proposta: um preset de export **"Windows (demo)"** com a feature
+`demo` (`OS.has_feature("demo")`): com ela, o cartão do fim depois dos tiros; sem
+ela (o editor, os testes, o jogo completo), a segunda de manhã.
+
+## A tratativa do resto (2026-12-21): decidido com o usuário
+Duas rodadas de perguntas sobre a proposta acima; isto vale por cima dela.
+- ✅ **A demo corta nos tiros.** Dois presets de export: "Windows (demo)" com a
+  feature `demo` (o cartão do fim depois da noite do telhado) e o jogo completo, que
+  segue para a manhã de segunda. No editor e nos testes, o jogo segue.
+- ✅ **O Dia 7 vem junto:** depois do mensageiro, o escritório de Wilmarth — a carta
+  datilografada, comparar com as antigas, o telegrama, arrumar a valise.
+- ✅ **A carta verdadeira escondida fica** (💭 GDD): três esconderijos, flag
+  `esconderijo_carta` para o Ato III.
+- ✅ **Os cães mortos: só ver e examinar.** Ficam onde caíram na segunda; na terça,
+  covas frescas atrás do celeiro (enterrados fora de cena).
+- ✅ **Revelar a foto no banheiro** do alto da escada: a luz vermelha, a bandeja, a
+  cópia — o galpão vazio.
+- ✅ **Andar no telhado** (o usuário escolheu, contra a recomendação da escada até a
+  beira): ele sobe pela escada de mão no puxado baixo e anda pelas águas do telhado
+  da casa — a gosma, as telhas arrancadas, o vale; o risco de escorregar.
+- ✅ **Uma ida a Brattleboro jogada** (o usuário escolheu, contra a recomendação):
+  a de terça, no Ford — a estrada de terra entre a mata, as presenças (som, vultos de
+  relance), *"senti presenças por todo o trecho de mata da estrada"*. A estrada serve
+  depois ao Ato II (a mesma estrada, no carro de Noyes). A ida de segunda fica fora
+  de cena.
+- ✅ **Os sinais da quarta:** o jogador pode responder com o lampião na janela, ou não;
+  as batidas vêm do mesmo jeito (flag para os finais).
+
+### As fases do resto (em ordem)
+1. **I1 — A estrutura:** a feature `demo` e os dois presets; o Interlúdio segue
+   depois da noite do telhado; o dia do Interlúdio no `GameState` (`interludio_dia`,
+   a etapa de cada dia), o checkpoint de cada manhã, continuar no meio; a passagem
+   do tempo na fazenda sem tela preta; F2 pula a etapa; os testes.
+2. **I2 — A manhã do sangue** (segunda): as poças, os cinco cães, o de costas, a
+   escada e o telhado andável, a vidraça nova; o Ford sai.
+3. **I3 — "Falaram comigo"** (segunda à noite): os cães novos, a voz zumbida e a
+   humana por cima dos latidos, a recusa.
+4. **I4 — A terça:** os seis mortos, as covas; **a estrada no Ford** (uma fase nova,
+   `levels/estrada/`, que o Ato II reaproveita); a caixa de correio com a carta
+   datilografada deles.
+5. **I5 — A coisa morta** (quarta): o mi-go morto junto ao canil, levá-lo ao galpão,
+   fotografar, revelar no banheiro, a evaporação, as máscaras.
+6. **I6 — A carta verdadeira** e o esconderijo.
+7. **I7 — O mensageiro** (quarta à noite): os sinais, as batidas, a voz de Noyes, o
+   lampião que se apaga.
+8. **I8 — O Dia 7** no escritório.
+
 ## Perguntas para o usuário (respondidas em 2026-10-10)
 - ✅ **As mãos: sem corpo.** Os objetos seguram-se diante da câmera, como a carta no
   escritório, sem mãos (a recomendação, aceita). O rifle é o caso mais difícil

@@ -195,8 +195,9 @@ opções, a `Aparicao`, a janela viva (a paisagem que corre), as vistas de
 para a geografia certa, o zumbido do `AudioDirector`.
 
 ### Perguntas para decidir (com a recomendação)
-1. ❓ **A ordem:** o resto do Interlúdio (beats 4–8, na fazenda que já existe) ou o
-   Ato II primeiro? *Recomendo o resto do Interlúdio*: é a mesma planta, os mesmos
+1. ✅ **A ordem** (2026-12-21: *"faça o resto do Interlúdio primeiro, como você
+   recomendou"* — `docs/PLANO_FAZENDA.md`, "O resto do Interlúdio"): o resto do
+   Interlúdio (beats 4–8, na fazenda que já existe) ou o Ato II primeiro? *Recomendo o resto do Interlúdio*: é a mesma planta, os mesmos
    sistemas (os cães, os lampiões, a narração de Akeley), e a demo pública poderia
    crescer com ele; o Ato II pede um mundo novo inteiro.
 2. ❓ **A valise que se abre sozinha** no trem (GDD 💭): fica? *Recomendo tirar*:
