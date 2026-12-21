@@ -610,6 +610,14 @@ no quintal). Depois do quarto, os latidos param um a um; ele no escuro, respiran
 demonstração. A história continua."* → menu (F8). Continuar volta ao começo do
 Interlúdio.
 
+**No jogo completo (I1, 2026-12-21):** a demo exportada (o preset "Windows (demo)")
+acaba ali; sem ela, no escuro com os cães calados, **o dia nasce** — a luz cinzenta
+de segunda de manhã vem pelas frestas, devagar, sem tela preta e sem pássaros; o céu
+fechado, a névoa na encosta da montanha. O controle volta, e a etapa do Interlúdio
+fica no save (continuar recomeça na manhã, Akeley no escritório dele). As etapas
+(a manhã do sangue em diante) vêm nas fases I2–I8; por enquanto, o cartão do fim
+meio minuto depois.
+
 **Na demo (decidido em 2026-10-09; `docs/PLANO_FAZENDA.md`):** os beats 1–3 — a
 rotina do entardecer, a preparação e a noite do telhado (2 de setembro) —, e o
 "continua" depois dos tiros. O resto, no jogo completo.

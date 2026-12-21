@@ -45,6 +45,17 @@ o que esperava.
 ## 0. Prioridade máxima: o que mudou desde o playtest 11
 **F4** leva direto à fazenda; **F2** lá pula a etapa em curso.
 
+### Depois da noite do telhado: o jogo completo segue (2026-12-21, a I1)
+O resto do Interlúdio começou (`docs/PLANO_FAZENDA.md`, "O resto do Interlúdio").
+- [ ] **Pelo `comandos.ps1 jogar`** (o jogo completo): depois dos tiros, sem o cartão
+      do fim, **o dia nasce** cinzento pelas frestas, sem tela preta. A luz da manhã
+      nublada (o céu fechado, a névoa na montanha) está boa? Por enquanto não há o que
+      fazer na manhã: meio minuto depois, o cartão do fim.
+- [ ] **A demo exportada** (`comandos.ps1 exportar`, em `build\windows`) continua
+      acabando no escuro depois dos tiros, como antes.
+- [ ] **Sair e continuar** na manhã: volta à manhã de segunda, Akeley no escritório
+      dele.
+
 ### As fotografias do Dia 2, novas (2026-12-21, a F9)
 As dez fotografias de Akeley agora são cenas 3D fotografadas e reveladas em sépia (a
 pegada na lama, a caverna, o círculo de pedras, a pedra negra com o busto de Milton,

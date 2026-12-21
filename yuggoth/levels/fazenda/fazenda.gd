@@ -11,10 +11,19 @@ extends Node3D
 ## quintal (TintaTransicao.revelar): Akeley está diante do canil com o balde de
 ## ração. F5: a rotina do entardecer (`Rotina`); feita, o sol se põe. F6: a
 ## preparação para a noite (`Preparacao`). F7: a noite do telhado (`NoiteTelhado`),
-## e no escuro, com os cães calados, a demo acaba (`linha_fim`).
+## e no escuro, com os cães calados, a demo acaba (`linha_fim`). No jogo completo
+## (sem a feature `demo`), o dia nasce cinzento e seguem as etapas do resto do
+## Interlúdio (`EtapaInterludio`, em `ordem`: a segunda de manhã, a noite das vozes,
+## a terça, a coisa morta, a carta verdadeira, o mensageiro); a etapa fica em
+## `GameState.interludio_etapa`, e continuar um save recomeça nela.
 ## Pelo Shift+F4 de teste, a fazenda é só para andar.
 ##
 ## Cena gerada por tools/gerar_fazenda.gd.
+
+## A demo pública (o preset de export "Windows (demo)", feature `demo`) acaba no
+## escuro depois dos tiros; o jogo completo segue para a manhã de segunda
+## (docs/PLANO_FAZENDA.md, "A tratativa do resto"). Os testes trocam.
+static var demo := OS.has_feature("demo")
 
 @export var som: AudioStream
 ## O entardecer com pássaros (o único momento calmo da fazenda: a regra dos
@@ -49,6 +58,20 @@ extends Node3D
 @export var olhar_inicio := Vector3(-400.0, 540.0, -40.0)
 @export var olhar_meio := Vector3(-24.0, 3.0, -18.0)
 
+@export_group("A manhã nublada")
+## Os dias do resto do Interlúdio são de céu fechado (o livro: as nuvens não
+## abriram). `manha` (0 → 1) leva o entardecer e a noite a esta luz cinzenta.
+@export var duracao_amanhecer := 16.0
+@export var manha_sol := 0.45
+@export var manha_ceu_alto := Color(0.4, 0.43, 0.48)
+@export var manha_horizonte := Color(0.6, 0.61, 0.62)
+@export var manha_neblina := Color(0.56, 0.57, 0.59)
+@export var manha_ambiente := 0.62
+## Onde Akeley começa a manhã ao continuar um save sem etapa (o escritório dele,
+## olhando a janela do leste).
+@export var inicio_manha := Vector3(2.55, 0.6, 3.4)
+@export var olhar_manha := Vector3(6.5, 1.5, 3.4)
+
 @export_group("Entardecer: começo e fim")
 @export var sol_energia := Vector2(1.3, 0.0)
 @export var sol_cor := Color(1.0, 0.62, 0.36)
@@ -66,6 +89,12 @@ var teto := 1.0
 ## telhado (F7), a 1.
 var noite := 0.0
 var _noite_alvo := 0.0
+## A luz cinzenta dos dias seguintes (0 → 1), por cima do entardecer e da noite.
+var manha := 0.0
+## As etapas do resto do Interlúdio, em ordem, e a que corre agora.
+var etapas: Array[EtapaInterludio] = []
+var etapa_atual: EtapaInterludio
+var _sol_base: Basis
 @export var noite_da_preparacao := 0.8
 @export var duracao_noite := 120.0
 ## A descida do céu em curso (a câmera não é a de Akeley).
@@ -97,13 +126,18 @@ func _ready() -> void:
 	we.environment = _env
 	_ceu = _env.sky.sky_material as ProceduralSkyMaterial
 	_capim()
+	_sol_base = sol.global_basis
+	for n in find_children("*", "EtapaInterludio", true, false):
+		etapas.append(n as EtapaInterludio)
+	etapas.sort_custom(func(a: EtapaInterludio, b: EtapaInterludio) -> bool: return a.ordem < b.ordem)
 	var dentro := get_node_or_null(^"LuzesDeDentro")
 	if dentro:
 		for l: Light3D in dentro.get_children():
 			_luzes_de_dentro[l] = l.light_energy
 	_aplicar(0.0)
 	var akeley := GameState.has_flag(&"interludio")
-	var ambiente_som := som_passaros if akeley and som_passaros else som
+	var adiante := akeley and int(GameState.get_value(&"interludio_etapa", 0)) > 0
+	var ambiente_som := som_passaros if akeley and som_passaros and not adiante else som
 	if ambiente_som:
 		AudioDirector.play_ambience(ambiente_som)
 	balde.visible = akeley
@@ -140,12 +174,12 @@ func _process(delta: float) -> void:
 	if entardecer >= 1.0:
 		noite = move_toward(noite, _noite_alvo, delta / duracao_noite)
 	# O céu refaz a radiância quando muda: só a cada passo visível.
-	if absf(entardecer + noite - _aplicado) > 0.004:
+	if absf(entardecer + noite + manha * 3.0 - _aplicado) > 0.004:
 		_aplicar(entardecer)
 
 
 func _aplicar(p: float) -> void:
-	_aplicado = p + noite
+	_aplicado = p + noite + manha * 3.0
 	var some := smoothstep(0.0, 0.6, p)
 	sol.light_energy = lerpf(sol_energia.x, sol_energia.y, some)
 	sol.light_color = sol_cor.lerp(Color(0.9, 0.42, 0.3), some)
@@ -159,12 +193,32 @@ func _aplicar(p: float) -> void:
 	# O rebatimento dentro de casa acompanha o dia que entra pelas janelas (de
 	# noite, só os lampiões).
 	for l: Light3D in _luzes_de_dentro:
-		l.light_energy = _luzes_de_dentro[l] * lerpf(1.0, 0.35, some) * lerpf(1.0, 0.04, n)
+		l.light_energy = _luzes_de_dentro[l] * lerpf(lerpf(1.0, 0.35, some) * lerpf(1.0, 0.04, n), 0.7, manha)
+	if manha > 0.0:
+		# O dia nublado: o sol alto e fraco do leste, o céu e a névoa cinzentos.
+		var m := smoothstep(0.0, 1.0, manha)
+		sol.light_energy = lerpf(sol.light_energy, manha_sol, m)
+		sol.light_color = sol.light_color.lerp(Color(0.92, 0.93, 0.95), m)
+		sol.global_basis = _sol_base.slerp(Basis.looking_at(Vector3(-0.45, -0.75, 0.3).normalized()), m)
+		sol.visible = sol.light_energy > 0.01
+		_ceu.sky_top_color = _ceu.sky_top_color.lerp(manha_ceu_alto, m)
+		_ceu.sky_horizon_color = _ceu.sky_horizon_color.lerp(manha_horizonte, m)
+		_ceu.ground_horizon_color = _ceu.sky_horizon_color.darkened(0.5)
+		_env.fog_light_color = _env.fog_light_color.lerp(manha_neblina, m)
+		_env.ambient_light_energy = lerpf(_env.ambient_light_energy, manha_ambiente, m)
 
 
-## O Interlúdio na demo, por enquanto: a descida do céu, um tempo no quintal ao
-## entardecer, e o fim.
+## O Interlúdio: o domingo (a descida do céu, a rotina, a preparação, a noite do
+## telhado) e, no jogo completo, o amanhecer e as etapas do resto. Continuando um
+## save mais adiante, o domingo se refaz de uma vez e a etapa recomeça.
 func _interludio() -> void:
+	var etapa := int(GameState.get_value(&"interludio_etapa", 0))
+	if etapa > 0:
+		await _retomar(etapa)
+		if not is_inside_tree():
+			return
+		await _etapas_desde(etapa)
+		return
 	# A troca de fase pausa a árvore; a descida começa já no primeiro quadro (a
 	# tinta se desfaz por cima dela).
 	await _descida()
@@ -198,6 +252,18 @@ func _interludio() -> void:
 		await get_tree().create_timer(fim_provisorio, false).timeout
 		if not is_inside_tree():
 			return
+	if demo:
+		await _cartao_do_fim()
+		return
+	await _amanhecer()
+	if not is_inside_tree():
+		return
+	await _etapas_desde(1)
+
+
+## O cartão do fim em tela preta, e o menu (a demo depois dos tiros; o jogo
+## completo, por enquanto, depois da última etapa feita).
+func _cartao_do_fim() -> void:
 	await SceneDirector.fade_out(3.0)
 	if not is_inside_tree():
 		return
@@ -206,6 +272,92 @@ func _interludio() -> void:
 	if not is_inside_tree():
 		return
 	Events.quit_to_menu_requested.emit()
+
+
+## Depois dos tiros, no escuro, com os cães calados: a luz cinzenta vem pelas
+## frestas das venezianas, sem tela preta; sem pássaros (a manhã é tensa). O
+## controle volta com o dia.
+func _amanhecer() -> void:
+	player.input_enabled = false
+	_noite_alvo = 0.0
+	if som:
+		AudioDirector.play_ambience(som, 8.0)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property(self, ^"manha", 1.0, duracao_amanhecer)
+	t.tween_property(self, ^"noite", 0.0, duracao_amanhecer * 0.8)
+	await t.finished
+	if not is_inside_tree():
+		return
+	player.input_enabled = true
+
+
+## As etapas a partir de `n`, cada uma com o checkpoint no começo; depois da
+## última, o Dia 7 (a fase I8; até lá, o cartão do fim).
+func _etapas_desde(n: int) -> void:
+	GameState.set_value(&"interludio_etapa", n)
+	_checkpoint()
+	for e in etapas:
+		if e.ordem < n:
+			continue
+		etapa_atual = e
+		GameState.set_value(&"interludio_etapa", e.ordem)
+		_checkpoint()
+		e.comecar(self)
+		if not e.feita:
+			await e.terminou
+		if not is_inside_tree():
+			return
+	etapa_atual = null
+	await get_tree().create_timer(fim_provisorio, false).timeout
+	if is_inside_tree():
+		await _cartao_do_fim()
+
+
+func _checkpoint() -> void:
+	if SaveSystem.autosave and not SceneDirector.current_level.is_empty():
+		SaveSystem.checkpoint()
+
+
+## Continuar um save numa etapa adiante: o domingo feito de uma vez (a rotina, a
+## preparação, a noite), a manhã cinzenta, o que ficou de cada etapa anterior, e
+## Akeley onde a etapa começa.
+func _retomar(n: int) -> void:
+	player.input_enabled = false
+	balde.visible = false
+	balde.process_mode = Node.PROCESS_MODE_DISABLED
+	if rotina:
+		rotina.pular()
+	if preparacao:
+		preparacao.pular()
+	if noite_telhado:
+		noite_telhado.pular()
+	entardecer = 1.0
+	teto = 1.0
+	noite = 0.0
+	_noite_alvo = 0.0
+	manha = 1.0
+	_aplicar(entardecer)
+	if som:
+		AudioDirector.play_ambience(som, 0.5)
+	var onde := inicio_manha
+	var olhar_para := olhar_manha
+	for e in etapas:
+		if e.ordem < n:
+			e.restaurar(self)
+		elif e.ordem == n:
+			onde = e.inicio
+			olhar_para = e.olhar
+	# A troca de fase põe o jogador na entrada depois do _ready.
+	while SceneDirector.is_busy:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	player.global_position = onde
+	player.velocity = Vector3.ZERO
+	player.look_at(Vector3(olhar_para.x, onde.y, olhar_para.z))
+	# Dentro de um móvel (a mobília mudou de lugar), o passo até o lugar livre.
+	player._desencaixar()
+	player.input_enabled = true
 
 
 ## A descida do céu: uma câmera própria, de `descida_inicio` (alta, a leste,

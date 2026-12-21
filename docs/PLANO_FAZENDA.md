@@ -1164,10 +1164,23 @@ Duas rodadas de perguntas sobre a proposta acima; isto vale por cima dela.
   as batidas vêm do mesmo jeito (flag para os finais).
 
 ### As fases do resto (em ordem)
-1. **I1 — A estrutura:** a feature `demo` e os dois presets; o Interlúdio segue
-   depois da noite do telhado; o dia do Interlúdio no `GameState` (`interludio_dia`,
-   a etapa de cada dia), o checkpoint de cada manhã, continuar no meio; a passagem
-   do tempo na fazenda sem tela preta; F2 pula a etapa; os testes.
+1. ✅ **I1 — A estrutura** (2026-12-21). `Fazenda.demo` vem da feature `demo` do
+   export: o preset **"Windows (demo)"** (`comandos.ps1 exportar`, em `build\windows`)
+   acaba no escuro depois dos tiros, como sempre; o preset **"Windows"**
+   (`comandos.ps1 exportar-completo`, em `build\windows-completo`), o editor e os
+   testes seguem. Depois dos tiros, sem a demo, **o dia nasce** (`Fazenda._amanhecer`):
+   a luz cinzenta da manhã nublada vem devagar, sem tela preta (`manha`, 0 → 1, por
+   cima do entardecer e da noite: o sol alto e fraco do leste, o céu e a névoa
+   cinzentos — os dias do resto são de céu fechado, como no livro), sem pássaros, e
+   o controle volta. As etapas do resto são `EtapaInterludio` (`components/`, em
+   `ordem`): a fazenda guarda a etapa em `GameState.interludio_etapa`, salva o
+   checkpoint no começo de cada uma e espera o `terminou`; continuar um save numa
+   etapa adiante refaz o domingo de uma vez (`_retomar`: a rotina, a preparação e a
+   noite puladas, a manhã acesa, o `restaurar` de cada etapa anterior) e põe Akeley
+   no `inicio` da etapa. F2 pula a etapa em curso. Depois da última, o cartão do fim
+   (até a I8). O `caminhos_test` (`_interludio_continua`) joga o caminho completo; os
+   outros testes ficam na demo (`Fazenda.demo = true`). Captura: `SHOT_MODO=fazenda
+   SHOT_MANHA=1`.
 2. **I2 — A manhã do sangue** (segunda): as poças, os cinco cães, o de costas, a
    escada e o telhado andável, a vidraça nova; o Ford sai.
 3. **I3 — "Falaram comigo"** (segunda à noite): os cães novos, a voz zumbida e a

@@ -73,7 +73,10 @@ Ações (powershell -ExecutionPolicy Bypass -File .\comandos.ps1 <ação>):
                        (-1, 0 ou 1), toda resposta a Akeley sai nesse tom
     importar          reimporta o projeto (depois de class_name nova ou asset gerado)
     exportar           exporta a demo para Windows em build\windows (precisa dos
-                       export templates do Godot 4.7.2 instalados)
+                       export templates do Godot 4.7.2 instalados); a demo acaba
+                       no escuro depois dos tiros (a feature "demo")
+    exportar-completo  exporta o jogo completo em build\windows-completo (segue
+                       para o resto do Interlúdio)
     jogar-exportado    abre o jogo exportado (sem os atalhos de teste)
     captura <tag>      roda tests/_tmp_shot (capturas em .logs\capturas)
 
@@ -166,7 +169,12 @@ switch ($acao) {
 	"exportar" {
 		$destino = Join-Path $raiz "build\windows"
 		New-Item -ItemType Directory -Force $destino | Out-Null
-		exit (Godot-Com-Limite @("--headless", "--path", ".", "--export-release", "Windows", (Join-Path $destino "Yuggoth.exe")) 900 "exportar")
+		exit (Godot-Com-Limite @("--headless", "--path", ".", "--export-release", "Windows (demo)", (Join-Path $destino "Yuggoth.exe")) 900 "exportar")
+	}
+	"exportar-completo" {
+		$destino = Join-Path $raiz "build\windows-completo"
+		New-Item -ItemType Directory -Force $destino | Out-Null
+		exit (Godot-Com-Limite @("--headless", "--path", ".", "--export-release", "Windows", (Join-Path $destino "Yuggoth.exe")) 900 "exportar-completo")
 	}
 	"jogar-exportado" {
 		$exe = Join-Path $raiz "build\windows\Yuggoth.exe"

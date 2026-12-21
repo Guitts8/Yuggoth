@@ -11,6 +11,8 @@ const TEST_SETTINGS := "user://smoke_test_settings.cfg"
 
 
 func _ready() -> void:
+	# A demo (o fim depois dos tiros); o jogo completo segue, e tem a sua parte.
+	Fazenda.demo = true
 	SaveSystem.save_path = TEST_SAVE
 	SaveSystem.delete_save()
 	Settings.settings_path = TEST_SETTINGS

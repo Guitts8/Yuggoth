@@ -128,6 +128,10 @@ func pular_dia() -> void:
 		elif noite and not noite.feita:
 			noite.pular()
 			Events.notice_requested.emit("(teste) Noite do telhado pulada")
+		elif faz and faz.get("etapa_atual"):
+			var e := faz.get("etapa_atual") as EtapaInterludio
+			e.pular()
+			Events.notice_requested.emit("(teste) Etapa %d do Interlúdio pulada" % e.ordem)
 		return
 	if n >= ULTIMO_DIA:
 		Events.notice_requested.emit("(teste) O Dia %d é o último da demo." % n)

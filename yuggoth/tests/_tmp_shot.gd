@@ -621,6 +621,14 @@ func _fazenda_fotos() -> void:
 	await _s(1.0)
 	var faz := root.find_child("Fazenda", true, false) as Node3D
 	var p := faz.find_child("Player", true, false) as Player
+	# SHOT_MANHA=1: a manhã nublada do resto do Interlúdio (I1).
+	if OS.get_environment("SHOT_MANHA") != "":
+		var f := faz as Fazenda
+		f.entardecer = 1.0
+		f.teto = 1.0
+		f.noite = 0.0
+		f.manha = 1.0
+		f._aplicar(1.0)
 	var pontos := [
 		["estrada", Vector3(30.5, 0, 6.0), Vector3(2, 4, 0)],
 		["caminho", Vector3(16.0, 0, 1.5), Vector3(5, 2.5, 0)],

@@ -49,6 +49,8 @@ func _anotar_acao(texto: String) -> void:
 
 
 func _ready() -> void:
+	# A demo (o fim depois dos tiros); o jogo completo segue, e tem a sua parte.
+	Fazenda.demo = true
 	OS.add_logger(_registro)
 	# O macaco também tem o seu (um por semente): roda junto com os caminhos e com
 	# outros macacos.
@@ -75,7 +77,7 @@ func _ready() -> void:
 	for parte: Callable in [_textos, _modais_no_meio_das_cenas, _menu_no_meio_do_dia, _escada_com_a_carta,
 			_diario_vazio, _noite_sem_fogo, _estranhezas, _exame_na_ligacao_de_keene, _diario_na_ligacao_de_keene, _continuar_em_boston,
 			_legenda_presa, _depuracao_no_meio_das_cenas, _menu_no_fim_da_demo, _fazenda_fora_do_roteiro,
-			_menu_no_meio_da_noite, _depuracao_na_fazenda, _menu_pelo_teclado, _abertura_do_livro,
+			_menu_no_meio_da_noite, _depuracao_na_fazenda, _interludio_continua, _menu_pelo_teclado, _abertura_do_livro,
 			_acessibilidade, _menu_pelo_mouse, _prologo_fora_do_roteiro, _boston_em_todas_as_ordens, _macaco, _macaco_fazenda]:
 		var nome := parte.get_method().trim_prefix("_")
 		if (so.is_empty() and not nome.begins_with("macaco")) or nome in so:
@@ -976,6 +978,47 @@ func _depuracao_na_fazenda() -> void:
 	var pendurados := get_tree().root.find_children("*", "Palpebras", true, false)
 	_check(main_menu.visible and not get_tree().paused and pendurados.is_empty() and not SceneDirector.hold_black,
 		"F2 indo à poltrona: a noite pulada, o fim da demo, nada preso %s" % [pendurados])
+
+
+# --- 7g. O jogo completo depois da noite do telhado (I1) -------------------------------------
+
+## Sem a feature `demo`: depois dos tiros, o dia nasce cinzento (sem pássaros), a
+## etapa 1 do Interlúdio fica no save, e continuar volta à manhã — o domingo refeito
+## de uma vez, Akeley no escritório dele, sem a descida do céu nem o balde.
+func _interludio_continua() -> void:
+	Fazenda.demo = false
+	var faz := await _interludio()
+	if faz == null:
+		_check(false, "F4: o Interlúdio")
+		Fazenda.demo = true
+		return
+	faz.rotina.pular()
+	await _until(func() -> bool: return faz.preparacao._ativa, 30.0)
+	faz.preparacao.pular()
+	await _until(func() -> bool: return faz.noite_telhado.etapa == NoiteTelhado.Etapa.SENTAR, 30.0)
+	faz.noite_telhado.pular()
+	await _until(func() -> bool: return faz.manha > 0.3, 30.0)
+	_check(faz.manha > 0.3 and not SceneDirector.hold_black and not main_menu.visible, "jogo completo: depois dos tiros, o dia nasce (sem o cartão do fim)")
+	await _until(func() -> bool: return faz.manha >= 0.999 and faz.player.input_enabled, 60.0)
+	_check(faz.player.input_enabled and AudioDirector.get_ambience() == faz.som and faz.sol.light_energy > 0.2,
+		"a manhã cinzenta: a luz do dia, sem pássaros, e ele anda")
+	_check(int(GameState.get_value(&"interludio_etapa", 0)) == 1 and SaveSystem.has_save(), "a etapa 1 do Interlúdio, salva")
+	await _press(&"ui_cancel")
+	await root.quit_to_menu()
+	await _frames(3)
+	await _seconds(1.0)
+	await root.continue_game()
+	await _until(func() -> bool: return not SceneDirector.is_busy and SceneDirector.current_level == FAZENDA, 20.0)
+	faz = root.get(&"_level") as Fazenda
+	await _seconds(2.0)
+	_check(faz != null and not faz.descendo and faz.manha >= 0.999 and not faz.balde.visible and faz.player.input_enabled
+		and faz.player.global_position.distance_to(faz.inicio_manha) < 0.6 and Narrator.voz == Narrator.Voz.AKELEY,
+		"continuar: a manhã de segunda, Akeley no escritório dele, sem a descida nem o balde %s" % [str(
+			[faz.descendo, faz.manha, faz.balde.visible, faz.player.input_enabled, faz.player.global_position, Narrator.voz] if faz else [])])
+	_check(faz != null and faz.noite_telhado.feita and faz.rotina.etapa == Rotina.Etapa.FIM and faz.preparacao.feita
+		and AudioDirector.get_ambience() == faz.som, "continuar: o domingo refeito, sem pássaros")
+	SceneDirector.clear_level()
+	Fazenda.demo = true
 
 
 # --- 7e. O menu pelo teclado ------------------------------------------------------------------
