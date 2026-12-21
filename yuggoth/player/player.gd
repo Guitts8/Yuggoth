@@ -63,6 +63,11 @@ var seated := false
 ## Levado por uma cena (a calha, a porta): a cena move o corpo, sem a física
 ## (passa pela porta aberta e pelos móveis); os passos e o balanço continuam.
 var conduzido := false
+## As conduções em curso (`conduzir`), o `conduzido` de antes da primeira e o
+## passo da última.
+var _conducoes := 0
+var _estava_conduzido := false
+var _anda: Tween
 ## Debruçado sobre a mesa (0 a 1; o diário, o sono): sentado, a cabeça vai à
 ## frente e desce.
 var debrucado := 0.0
@@ -212,8 +217,19 @@ func olhar_para(ponto: Vector3, segundos: float, de := global_position) -> Tween
 ## Uma cena o leva a pé pelos `pontos` (global, no chão), no passo dele, olhando
 ## `olhar`; sem a física (passa pela porta aberta e pelos móveis).
 func conduzir(pontos: Array, olhar: Vector3, passo := 1.1) -> void:
-	var estava := conduzido
+	# Uma condução nova por cima de outra ainda andando (sessão de tester 4: o F2
+	# na fazenda devolvia o controle no meio do caminho da ração, e a lareira
+	# conduzia por cima): a de antes para onde está (quem a esperava segue em
+	# frente), e só a última a acabar devolve o `conduzido` de antes da primeira —
+	# cada uma restaurando o da outra, ele ficava conduzido para sempre.
+	if _conducoes == 0:
+		_estava_conduzido = conduzido
+	_conducoes += 1
 	conduzido = true
+	if _anda and _anda.is_valid() and _anda.is_running():
+		var velho := _anda
+		velho.kill()
+		(func() -> void: velho.finished.emit()).call_deferred()
 	var de := global_position
 	var total := 0.0
 	var anterior := de
@@ -228,12 +244,15 @@ func conduzir(pontos: Array, olhar: Vector3, passo := 1.1) -> void:
 			facil = Tween.EASE_IN if i == 0 else (Tween.EASE_OUT if i == pontos.size() - 1 else Tween.EASE_IN_OUT)
 		t.tween_property(self, ^"global_position", p, s).set_ease(facil)
 		anterior = p
+	_anda = t
 	var giro := olhar_para(olhar, maxf(total, 0.5), anterior)
 	await t.finished
 	# O olhar dura no mínimo meio segundo: chega junto com ele.
 	if giro.is_valid() and giro.is_running():
 		await giro.finished
-	conduzido = estava
+	_conducoes -= 1
+	if _conducoes == 0:
+		conduzido = _estava_conduzido
 
 
 func _unhandled_input(event: InputEvent) -> void:

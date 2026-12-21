@@ -378,6 +378,10 @@ func _despejar_racao(p: Player, ate: Vector3, olhar: Vector3) -> bool:
 	var inclina := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	inclina.tween_property(self, ^"_graus", 82.0, 0.45)
 	await inclina.finished
+	# Pulada no meio (o F2 de teste): a ração já está na gamela, e os cães não
+	# voltam a comer por cima do que veio depois (sessão de tester 4).
+	if etapa == Etapa.FIM:
+		return false
 	_tocar(som_racao, -2.0)
 	_jorro(true)
 	_despejando = true
@@ -931,6 +935,11 @@ func pular() -> void:
 	if etapa == Etapa.FIM:
 		return
 	etapa = Etapa.FIM
+	# Uma tarefa em curso (sessão de tester 4): o balde desligado abaixo pausa os
+	# tweens dele, e a cena que os espera não acabaria nunca — o controle volta já.
+	if _ocupado:
+		_ocupado = false
+		_devolver_controle()
 	lenha_feita = true
 	celeiro_feito = true
 	_despejando = false
@@ -963,6 +972,16 @@ func pular() -> void:
 		AudioDirector.play_ambience(som_sem_passaros)
 	_ligar_areas()
 	terminou.emit()
+
+
+## O controle volta quando o caminho em curso acabar (no meio dele, o jogador
+## andaria e a cena o arrastaria).
+func _devolver_controle() -> void:
+	var p := matilha.akeley()
+	while p and is_instance_valid(p) and p.conduzido and is_inside_tree():
+		await get_tree().process_frame
+	if p and is_instance_valid(p):
+		p.input_enabled = true
 
 
 func _tocar(s: AudioStream, db: float, tom := 1.0) -> void:

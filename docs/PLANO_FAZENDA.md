@@ -350,10 +350,21 @@ jogador que não segue o roteiro. Partes novas do `caminhos_test`:
   macaco achava o chão do quintal debaixo do assoalho da casa (agora o chão logo
   abaixo do alvo). Onze sementes, todas até o fim, sem falha.
 
-Achados e corrigidos (os dois só com o F2 de teste; nada que o jogador alcance):
-- ✅ F2 despejando a ração: a cena em curso seguia depois da rotina pulada e punha os
-  cães para comer **por cima** da preparação. Agora ela para ali (`Rotina._racao`).
-- ✅ F2 acendendo a lareira: o fósforo em curso reacendia o fogo do zero (a chama
+Achados e corrigidos (sobre a fazenda do playtest 12; os três só aparecem com o F2
+de teste, nada que o jogador alcance):
+- ✅ **F2 despejando a ração travava Akeley de vez.** O `Rotina.pular()` desliga o
+  balde, e um Tween criado no balde pausa com ele: a ração ficava esperando para
+  sempre o balde passar por cima da tela, com o jogador sem controle. Agora o
+  `pular()` devolve o controle quando o caminho em curso acaba
+  (`_devolver_controle`), e a ração para ali se a rotina foi pulada — os cães não
+  voltam a comer por cima da preparação (`_despejar_racao`).
+- ✅ **Conduções sobrepostas deixavam o corpo "conduzido" para sempre.** Cada
+  `Player.conduzir` guardava o `conduzido` de antes e o restaurava no fim; uma por
+  cima de outra ainda andando (a lareira depois do F2 na ração) restaurava o da
+  outra, e ele ficava conduzido. Agora a nova para a anterior onde está (quem a
+  esperava segue em frente, como já faziam os giros de `olhar_para`) e só a última
+  a acabar devolve o estado de antes da primeira (`_conducoes`).
+- ✅ **F2 acendendo a lareira:** o fósforo em curso reacendia o fogo do zero (a chama
   voltava a 0,04) e aplicava a flag de novo. Agora `AcenderLareira` acende uma vez
   só (`_aceso`).
 

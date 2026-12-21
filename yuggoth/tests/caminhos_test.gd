@@ -781,7 +781,7 @@ func _fazenda_fora_do_roteiro() -> void:
 	var r := faz.rotina
 	await _until(func() -> bool: return r._ativa, 20.0)
 	var livre_r := func() -> bool: return not r._ocupado and p.input_enabled
-	await _usar(p, r.por_racao, Vector3(1.9, 0, -6.45), Vector3(1.7, 0.4, -7.2))
+	await _usar(p, r.por_racao, Vector3(-1.0, 0, -15.45), Vector3(-2.4, 0.4, -16.2))
 	await _seconds(0.4)
 	await _press(&"ui_cancel")
 	var pausou_r := pause.visible
@@ -791,11 +791,12 @@ func _fazenda_fora_do_roteiro() -> void:
 	await _until(livre_r, 40.0)
 	_check(pausou_r and p.input_enabled and r.etapa == Rotina.Etapa.AGUA and r.racao_gamela.scale.x > 0.9,
 		"despejando a ração, a pausa abre e fecha; a ração acaba na gamela e ele anda")
-	await _usar(p, r.bombear, Vector3(5.4, 0, -11.6))
+	await _usar(p, r.bombear, r.diante_da_bomba)
 	await _until(livre_r, 30.0)
-	await _usar(p, r.encher_bebedouro, Vector3(3.5, 0, -9.85), Vector3(2.9, 0.5, -9.85))
+	var beb := r.encher_bebedouro.global_position
+	await _usar(p, r.encher_bebedouro, Vector3(beb.x - 1.1, 0, beb.z), beb)
 	await _until(livre_r, 30.0)
-	await _usar(p, r.fechar_celeiro, Vector3(-15.0, 0, -5.5))
+	await _usar(p, r.fechar_celeiro, r.fechar_celeiro.global_position + Vector3(0, -1.4, 2.2))
 	await _until(livre_r, 30.0)
 	_check(r.celeiro_feito and r.etapa == Rotina.Etapa.LIVRE, "o celeiro antes da lenha: a rotina espera a lenha")
 	await _usar(p, r.pegar_lenha, Vector3(-11.0, 0, 3.6))
@@ -816,7 +817,7 @@ func _fazenda_fora_do_roteiro() -> void:
 	var pr := faz.preparacao
 	await _until(func() -> bool: return pr._ativa, 60.0)
 	var livre_p := func() -> bool: return not pr._ocupado and p.input_enabled
-	await _usar(p, pr.soltar_caes, Vector3(-0.3, 0, -6.2), Vector3(-0.35, 0.6, -7.0))
+	await _usar(p, pr.soltar_caes, pr.soltar_caes.global_position + Vector3(0.05, -0.7, 0.65), pr.soltar_caes.global_position + Vector3(0, -0.1, -0.15))
 	await _until(livre_p, 30.0)
 	_check(pr.caes_soltos and faz.get_node("Caes").modo == Matilha.Modo.SOLTOS and not pr.feita, "os cães soltos primeiro")
 	for k in 2:
