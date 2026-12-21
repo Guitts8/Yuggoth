@@ -27,6 +27,8 @@ var fugiu := false
 var fugindo := false
 ## Atingido por um tiro na noite do telhado (ferir()): deitado, não pensa mais.
 var caido := false
+## Morto (morrer()): de lado, parado de vez.
+var morto := false
 ## Quantos segundos depois do "encerrar" ele se cala (Matilha.Modo.CALADOS).
 var _calar_depois := 0.0
 
@@ -235,6 +237,32 @@ func ferir() -> void:
 	_pose(Cao.Pose.DEITADO)
 
 
+## Morto (a manhã de segunda do Interlúdio: *"Cinco dos cães foram mortos"*):
+## caído de lado em `onde`, virado para `giro` (graus), sem pensar nem respirar, fora
+## da física e da mira.
+func morrer(onde: Vector3, giro: float) -> void:
+	caido = true
+	morto = true
+	_alvo = Vector3.INF
+	velocity = Vector3.ZERO
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	collision_layer = 0
+	collision_mask = 0
+	set_physics_process(false)
+	global_position = onde
+	rotation = Vector3(0, deg_to_rad(giro), 0)
+	_pose(Cao.Pose.DEITADO)
+	if visual:
+		# De lado: o corpo deitado tomba sobre o flanco.
+		visual.rotation = Vector3(0, 0, deg_to_rad(78.0))
+		visual.position = Vector3(-0.16, 0.05, 0)
+		# Parado de vez depois que a pose assenta (deitado, ele respiraria).
+		await get_tree().create_timer(1.5, false).timeout
+		if is_instance_valid(visual) and morto:
+			visual.set_process(false)
+
+
 ## Sobe ao telhado pelo puxado (a noite do telhado): sai da cena, fora da vista.
 func sumir() -> void:
 	fugiu = true
@@ -317,6 +345,18 @@ func _pensar() -> void:
 				_rosnar_parado(matilha.porta_do_fogo)
 			else:
 				_latir_na_frente()
+		Matilha.Modo.MANHA:
+			# A manhã depois da noite (o Interlúdio, segunda): quietos, sem latir;
+			# Brutus segue Akeley; os outros andam devagar e vão cheirar os mortos.
+			_latir = 999.0
+			if papel == Papel.SEGUIR and akeley:
+				_seguir(akeley)
+			elif _rng.randf() < 0.3 and not matilha.mortos().is_empty():
+				_cheirar(matilha.mortos()[_rng.randi() % matilha.mortos().size()])
+			else:
+				_vagar(matilha.quintal)
+				if visual and visual.pose == Cao.Pose.COMENDO:
+					_pose(Cao.Pose.PARADO)
 		Matilha.Modo.CALADOS:
 			if matilha.calados_ha < _calar_depois and papel != Papel.SEGUIR and papel != Papel.FOGO:
 				_latir_na_frente()
@@ -327,6 +367,19 @@ func _pensar() -> void:
 				_olhar_para = akeley.global_position
 			_pose(Cao.Pose.SENTADO if _rng.randf() < 0.5 else Cao.Pose.PARADO)
 			_decidir += 4.0
+
+
+## Vai até `morto_` e baixa o focinho junto dele.
+func _cheirar(morto_: CaoIA) -> void:
+	var p := morto_.global_position + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.6, 0.6))
+	_olhar_para = morto_.global_position
+	if global_position.distance_to(p) > 0.9:
+		_ir(p, PASSO)
+		_pose(Cao.Pose.PARADO)
+	else:
+		_alvo = Vector3.INF
+		_pose(Cao.Pose.COMENDO)
+		_decidir += _rng.randf_range(2.0, 5.0)
 
 
 ## A noite do telhado, de fora: um lugar em volta da casa, latindo para o telhado.

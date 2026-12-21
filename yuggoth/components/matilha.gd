@@ -25,6 +25,9 @@ enum Modo {
 	FRENTE,
 	## "Isso pareceu encerrar a coisa" (F7): os latidos param um a um.
 	CALADOS,
+	## A manhã de segunda (o resto do Interlúdio): os vivos, quietos, andam pelo
+	## quintal e cheiram os mortos; Brutus segue Akeley.
+	MANHA,
 }
 
 ## Onde Conan deita diante do fogo aceso (INF = o fogo apagado). A Preparacao o põe.
@@ -98,6 +101,13 @@ func caes() -> Array[CaoIA]:
 	for c in get_children():
 		if c is CaoIA:
 			lista.append(c)
+	return lista
+
+
+## Os mortos (CaoIA.morrer).
+func mortos() -> Array[CaoIA]:
+	var lista: Array[CaoIA] = []
+	lista.assign(caes().filter(func(c: CaoIA) -> bool: return c.morto))
 	return lista
 
 

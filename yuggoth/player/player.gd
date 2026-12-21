@@ -216,7 +216,9 @@ func olhar_para(ponto: Vector3, segundos: float, de := global_position) -> Tween
 
 ## Uma cena o leva a pé pelos `pontos` (global, no chão), no passo dele, olhando
 ## `olhar`; sem a física (passa pela porta aberta e pelos móveis).
-func conduzir(pontos: Array, olhar: Vector3, passo := 1.1) -> void:
+## Com `vertical`, os pontos levam a altura junto (a escada de mão do telhado, na
+## manhã de segunda do Interlúdio); sem ele, o corpo fica na altura de onde está.
+func conduzir(pontos: Array, olhar: Vector3, passo := 1.1, vertical := false) -> void:
 	# Uma condução nova por cima de outra ainda andando (sessão de tester 4: o F2
 	# na fazenda devolvia o controle no meio do caminho da ração, e a lareira
 	# conduzia por cima): a de antes para onde está (quem a esperava segue em
@@ -236,7 +238,8 @@ func conduzir(pontos: Array, olhar: Vector3, passo := 1.1) -> void:
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
 	for i in pontos.size():
 		var p: Vector3 = pontos[i]
-		p.y = de.y
+		if not vertical:
+			p.y = de.y
 		var s := maxf(0.15, p.distance_to(anterior)) / passo
 		total += s
 		var facil := Tween.EASE_IN_OUT

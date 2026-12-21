@@ -955,6 +955,77 @@ func _sons() -> void:
 	_wav(_gaveta(), "gaveta", false)
 	# A marca de lama que se forma no chão, no sonho da noite 2 (Fase 3f).
 	_wav(_lama(), "lama", false)
+	# A manhã do sangue (o resto do Interlúdio, I2): as moscas sobre os cães mortos,
+	# o degrau da escada de mão, o Ford que pega. Provisórios: um CC0 gravado com o
+	# mesmo nome em audio/foley vale no lugar.
+	_wav(_moscas(), "moscas", true)
+	_wav(_degrau(), "escada_degrau", false)
+	_wav(_ford_partida(), "ford_partida", false)
+
+
+## Moscas sobre um bicho morto: zumbidos finos que vêm e vão (cada mosca uma
+## serra de ~200 Hz que oscila), em laço.
+func _moscas() -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	var b := _buf(6.0)
+	for k in 5:
+		var f0 := rng.randf_range(170.0, 240.0)
+		var fase := 0.0
+		var t0 := rng.randf_range(0.0, 6.0)
+		for i in b.size():
+			var t := float(i) / RATE
+			# Cada mosca chega e se afasta (o laço fecha: o envelope é periódico).
+			var env := pow(maxf(0.0, sin(PI * fposmod(t - t0, 6.0) / 6.0)), 2.0)
+			fase += TAU * (f0 + sin(t * 7.0 + k) * 18.0) / RATE
+			b[i] += (fposmod(fase / TAU, 1.0) * 2.0 - 1.0) * env * 0.07
+	_lowpass(b, 1800.0)
+	_highpass(b, 120.0)
+	return b
+
+
+## Um degrau da escada de mão: o pé na madeira, o rangido curto.
+func _degrau() -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 72
+	var b := _buf(0.4)
+	for i in b.size():
+		var t := float(i) / RATE
+		var env := exp(-t * 22.0)
+		b[i] = (rng.randf_range(-1, 1) * 0.5 + sin(TAU * 140.0 * t) * 0.5) * env
+		b[i] += sin(TAU * (520.0 - 200.0 * t) * t + sin(t * 40.0) * 2.0) * 0.08 * exp(-t * 9.0) * minf(1.0, t * 60.0)
+	_lowpass(b, 1200.0)
+	return b
+
+
+## O Ford Modelo T pegando: a manivela do motor de arranque, as explosões que
+## engasgam e se firmam no ronco de quatro cilindros, e o carro que se afasta.
+func _ford_partida() -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 73
+	var b := _buf(9.0)
+	var fase := 0.0
+	for i in b.size():
+		var t := float(i) / RATE
+		var v := 0.0
+		if t < 1.2:
+			# O arranque gemendo.
+			v = sin(TAU * (60.0 + 20.0 * sin(t * 18.0)) * t) * 0.25 * minf(1.0, t * 8.0)
+			v += rng.randf_range(-1, 1) * 0.05
+		else:
+			# O motor: as explosões a ~ 12–20 por segundo, irregulares no começo; depois
+			# se afasta (menos volume, mais grave).
+			var rpm := lerpf(9.0, 17.0, clampf((t - 1.2) / 1.5, 0.0, 1.0))
+			fase += TAU * rpm / RATE
+			var batida := pow(maxf(0.0, sin(fase)), 6.0)
+			var engasgo := 1.0 if t > 2.2 or rng.randf() > 0.25 else 0.2
+			var longe := clampf(1.0 - (t - 5.0) / 4.0, 0.0, 1.0)
+			v = (batida * (rng.randf_range(-1, 1) * 0.6 + 0.4) + sin(TAU * 55.0 * t) * 0.15) * engasgo * (0.25 + 0.75 * longe)
+		b[i] = v
+	_lowpass(b, 700.0)
+	for i in b.size():
+		b[i] *= minf(1.0, float(b.size() - i) / (RATE * 0.5))
+	return b
 
 
 ## Uma marca de lama se formando no chão: um estalo úmido e baixo, e bolhas.

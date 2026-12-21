@@ -201,11 +201,12 @@ func _ready() -> void:
 	_rotina()
 	_preparacao()
 	_noite_telhado()
+	_manha_sangue()
 	# A luz-guia (playtest 11): azul, fraca, sobre a próxima tarefa.
 	var guia := LuzGuia.new()
 	guia.name = "LuzGuia"
 	_add(cena, guia)
-	guia.fontes.assign([cena.get_node("Rotina"), cena.get_node("Preparacao"), cena.get_node("NoiteTelhado")])
+	guia.fontes.assign([cena.get_node("Rotina"), cena.get_node("Preparacao"), cena.get_node("NoiteTelhado"), cena.get_node("ManhaSangue")])
 	_fechar_obras()
 	_colisao(cena, "Colisao", _col)
 
@@ -3043,6 +3044,267 @@ func _noite_telhado() -> void:
 	for id: String in ["sentar", "apagar", "atirar"]:
 		lembretes[StringName(id)] = load("res://narrative/narration/akeley_%s.tres" % id)
 	n.lembretes = lembretes
+
+# --- O resto do Interlúdio: a manhã do sangue (I2) -----------------------------------------
+
+## A segunda de manhã (docs/PLANO_FAZENDA.md, "O resto do Interlúdio", I2): as poças
+## de sangue e de gosma verde no quintal da frente, onde os cães lutaram; os cinco
+## mortos; a escada de mão no beiral oeste e o telhado andável, com a gosma e as
+## telhas arrancadas por cima do escritório (onde foi a luta); a vidraça nova
+## encostada debaixo da janela que estourou; o Ford; as covas atrás do celeiro (para
+## depois). A `ManhaSangue` liga tudo.
+func _manha_sangue() -> void:
+	var g := _group(cena, "ManhaPecas")
+	var noite := cena.get_node("NoiteTelhado") as NoiteTelhado
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 903
+	var mat_sangue := StandardMaterial3D.new()
+	mat_sangue.vertex_color_use_as_albedo = true
+	mat_sangue.roughness = 0.16
+	mat_sangue.metallic_specular = 0.7
+	var mat_gosma := StandardMaterial3D.new()
+	mat_gosma.vertex_color_use_as_albedo = true
+	mat_gosma.roughness = 0.06
+	mat_gosma.metallic_specular = 0.9
+	var sangue := Color(0.22, 0.03, 0.03)
+	var verde := Color(0.3, 0.42, 0.1)
+	var no_chao := func(x: float, z: float) -> float: return _chao_em(x, z)
+
+	# As poças do quintal da frente (onde os cães lutaram e os tiros foram).
+	var pocas := _group(g, "Pocas")
+	for c: Vector3 in [Vector3(10.2, 0, 3.0), Vector3(11.5, 0, -1.5), Vector3(13.6, 0, 5.8), Vector3(8.6, 0, 8.8),
+			Vector3(9.0, 0, -4.4), Vector3(15.0, 0, 1.0), Vector3(3.6, 0, 7.4)]:
+		_poca(pocas, "Sangue", c, rng.randf_range(0.45, 0.9), sangue, mat_sangue, no_chao, rng)
+	var gosma := PackedVector3Array()
+	for c: Vector3 in [Vector3(11.0, 0, 1.2), Vector3(12.6, 0, 4.2), Vector3(9.6, 0, 6.6), Vector3(14.2, 0, -2.6), Vector3(4.4, 0, 8.2)]:
+		_poca(pocas, "Gosma", c, rng.randf_range(0.35, 0.7), verde, mat_gosma, no_chao, rng)
+		gosma.append(c)
+
+	# Os mortos: Kull caiu do telhado ao sul da casa (a luta lá em cima); os outros no
+	# quintal da frente. Sansão é o das costas se ninguém caiu no terceiro tiro.
+	var mortos := {
+		&"Kull": [Vector3(3.4, 0, 7.7), 20.0], &"Kurgan": [Vector3(11.0, 0, -2.2), 130.0],
+		&"Snake": [Vector3(13.2, 0, 6.6), -60.0], &"Riddick": [Vector3(8.3, 0, 9.6), 200.0],
+		&"Sansão": [Vector3(9.8, 0, 3.3), 75.0],
+	}
+	for nome: StringName in mortos:
+		var par: Array = mortos[nome]
+		var p: Vector3 = par[0]
+		p.y = _chao_em(p.x, p.z)
+		par[0] = p
+		_poca(pocas, "SangueSob", p + Vector3(0.1, 0, 0.1), 0.55, sangue, mat_sangue, no_chao, rng)
+
+	# O telhado: as duas águas andáveis (os mesmos blocos do telhado de
+	# _telhado_casa), paredes invisíveis nas beiras e nas empenas, as chaminés.
+	var corpo := StaticBody3D.new()
+	corpo.name = "TelhadoAndavel"
+	_add(cena, corpo)
+	var beiral := 0.45
+	var esp := 0.16
+	var comprido := CASA_Z.y - CASA_Z.x + 2 * beiral
+	var corre := absf(CASA_X.x - CUMEEIRA.x)
+	var sobe := CUMEEIRA.y - BEIRAL
+	var ang := atan2(sobe, corre)
+	for lado: float in [-1.0, 1.0]:
+		var borda: float = CASA_X.x if lado < 0 else CASA_X.y
+		var c2 := absf(borda - CUMEEIRA.x)
+		var a2 := atan2(sobe, c2)
+		var compr := Vector2(c2, sobe).length() + beiral
+		var meio := Vector3((CUMEEIRA.x + borda + lado * beiral * cos(a2)) / 2, (CUMEEIRA.y + BEIRAL - beiral * sin(a2)) / 2 + esp / 2, 0)
+		_forma(corpo, "Agua%d" % int(lado + 1), Vector3(compr, esp, comprido), meio, Vector3(0, 0, -lado * a2))
+		# A beira: uma parede invisível um palmo para fora do beiral.
+		var beira := Vector3(borda + lado * (beiral * cos(a2) + 0.05), BEIRAL - beiral * sin(a2) + 0.8, 0)
+		_forma(corpo, "Beira%d" % int(lado + 1), Vector3(0.1, 1.6, comprido), beira, Vector3.ZERO)
+	for lado: float in [-1.0, 1.0]:
+		_forma(corpo, "Empena%d" % int(lado + 1), Vector3(CASA_X.y - CASA_X.x + 2.0, CUMEEIRA.y - BEIRAL + 3.0, 0.1),
+			Vector3((CASA_X.x + CASA_X.y) / 2, (BEIRAL + CUMEEIRA.y) / 2 + 1.0, lado * (CASA_Z.y + beiral + 0.05)), Vector3.ZERO)
+		_forma(corpo, "Chamine%d" % int(lado + 1), Vector3(2 * CHAMINE_MEIA.x, 3.0, 2 * CHAMINE_MEIA.y),
+			Vector3(MEIO_X, CUMEEIRA.y - 0.6, lado * CHAMINE_Z), Vector3.ZERO)
+
+	# Lá em cima: por cima do escritório (a água do leste, ao sul), a gosma e as
+	# telhas arrancadas; as unhas riscadas.
+	var no_alto := _group(g, "NoTelhado")
+	var na_agua := func(x: float, _z: float) -> float:
+		return CUMEEIRA.y - absf(x - CUMEEIRA.x) * tan(ang) + esp + 0.012
+	for c: Vector3 in [Vector3(3.2, 0, 3.6), Vector3(4.2, 0, 2.4), Vector3(2.4, 0, 4.6)]:
+		_poca(no_alto, "Gosma", c, rng.randf_range(0.3, 0.55), verde, mat_gosma, na_agua, rng)
+	_poca(no_alto, "Sangue", Vector3(3.8, 0, 4.4), 0.4, sangue, mat_sangue, na_agua, rng)
+	var mat_buraco := StandardMaterial3D.new()
+	mat_buraco.albedo_color = Color(0.05, 0.045, 0.04)
+	for k in 5:
+		var x := rng.randf_range(2.2, 4.8)
+		var z := rng.randf_range(2.4, 5.0)
+		var b := MeshInstance3D.new()
+		b.name = "Arrancada%d" % k
+		var bm := BoxMesh.new()
+		bm.size = Vector3(rng.randf_range(0.25, 0.45), 0.01, rng.randf_range(0.18, 0.3))
+		b.mesh = bm
+		b.material_override = mat_buraco
+		b.position = Vector3(x, float(na_agua.call(x, z)), z)
+		b.rotation = Vector3(0, rng.randf_range(-0.3, 0.3), -ang)
+		_add(no_alto, b)
+	# Telhas soltas, largadas na água.
+	for k in 4:
+		var x := rng.randf_range(2.0, 5.0)
+		var z := rng.randf_range(1.8, 5.2)
+		var t := _box(no_alto, "Solta%d" % k, Vector3(0.34, 0.025, 0.2), Vector3(x, float(na_agua.call(x, z)) + 0.02, z), "telhado")
+		t.rotation = Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0, TAU), -ang + rng.randf_range(-0.15, 0.15))
+
+	# A escada de mão encostada no beiral oeste, ao norte do puxado.
+	var pe := Vector3(-4.75, 0, -2.6)
+	pe.y = _chao_em(pe.x, pe.z)
+	var topo := Vector3(-3.3, BEIRAL + 0.35, -2.6)
+	var escada := _group(g, "Escada", pe)
+	var d := topo - pe
+	var comp := d.length()
+	escada.rotation = Vector3(0, 0, -atan2(d.x, d.y))
+	for s2: float in [-1.0, 1.0]:
+		_box(escada, "Banzo%d" % int(s2 + 1), Vector3(0.06, comp, 0.08), Vector3(0, comp / 2, s2 * 0.22), "madeira_escura")
+	var degrau := 0.28
+	var k2 := 1
+	while degrau * k2 < comp - 0.1:
+		_box(escada, "Degrau%d" % k2, Vector3(0.04, 0.04, 0.44), Vector3(0, degrau * k2, 0), "madeira_escura")
+		k2 += 1
+	var subida := PackedVector3Array()
+	subida.append(pe + Vector3(-0.55, 0, 0))
+	for u: float in [0.12, 0.4, 0.7, 0.93]:
+		subida.append(pe.lerp(topo, u) + Vector3(-0.45, -0.2, 0))
+	var no_alto_pe := Vector3(-2.55, 0, -2.6)
+	no_alto_pe.y = CUMEEIRA.y - absf(no_alto_pe.x - CUMEEIRA.x) * tan(ang) + esp + 0.03
+	subida.append(no_alto_pe)
+	var subir := _area(g, Interactable.new(), "SubirTelhado", Vector3(1.0, 1.8, 1.0), pe + Vector3(-0.2, 0.9, 0)) as Interactable
+	subir.prompt = "Subir ao telhado"
+	var descer := _area(g, Interactable.new(), "DescerTelhado", Vector3(0.9, 1.0, 1.2), no_alto_pe + Vector3(-0.35, 0.4, 0)) as Interactable
+	descer.prompt = "Descer a escada"
+	var alto_area := _area(g, Area3D.new(), "NoAlto", Vector3(CASA_X.y - CASA_X.x, 4.0, CASA_Z.y - CASA_Z.x),
+		Vector3((CASA_X.x + CASA_X.y) / 2, CUMEEIRA.y - 1.0, 0))
+	alto_area.collision_layer = 0
+	alto_area.collision_mask = 1
+	var quintal := _area(g, Area3D.new(), "VerQuintal", Vector3(13.0, 3.0, 20.0), Vector3(13.0, 1.0, 2.0))
+	quintal.collision_layer = 0
+	quintal.collision_mask = 1
+
+	# A vidraça nova, encostada na parede debaixo da janela que estourou.
+	var v23 := noite.vidraca as MeshInstance3D
+	var nova := MeshInstance3D.new()
+	nova.name = "VidracaNova"
+	nova.mesh = v23.mesh
+	nova.material_override = v23.material_override
+	nova.position = Vector3(v23.position.x + 0.7, T0 + 0.76, v23.position.z - 0.18)
+	nova.rotation = Vector3(deg_to_rad(-8.0), 0, 0)
+	nova.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(g, nova)
+	var por := _area(g, Interactable.new(), "PorVidraca", Vector3(1.2, 1.4, 0.7), Vector3(v23.position.x + 0.3, T0 + 0.9, v23.position.z - 0.45)) as Interactable
+	por.prompt = "Pôr a vidraça nova"
+	var diante := Vector3(v23.position.x, T0, v23.position.z - 0.85)
+
+	# O Ford: ao volante, de frente para a estrada.
+	var ford := Vector3(15.0, 0, -18.0)
+	var ir := _area(g, Interactable.new(), "IrBrattleboro", Vector3(1.4, 1.5, 0.8), ford + Vector3(-0.3, 1.0, -0.95)) as Interactable
+	ir.prompt = "Ir a Brattleboro"
+
+	var olhar_cao := _area(g, Interactable.new(), "OlharCao", Vector3(1.3, 0.9, 1.3), Vector3(9.8, 0.4, 3.3)) as Interactable
+	olhar_cao.prompt = "Olhar o cão"
+
+	# As covas, atrás do celeiro (depois): cinco montes de terra e a pá.
+	var covas := _group(g, "Covas")
+	var mat_terra := StandardMaterial3D.new()
+	mat_terra.vertex_color_use_as_albedo = true
+	mat_terra.roughness = 1.0
+	var mc := Cidade.Malha.new()
+	for k in 5:
+		var c := Vector3(-15.5 + k * 1.3, 0, -25.5 + rng.randf_range(-0.3, 0.3))
+		c.y = _chao_em(c.x, c.z)
+		Vistas.new()._bola(mc, c, Vector3(0.42, 0.22, 0.75), Color(0.3, 0.22, 0.15), rng)
+	var mi := MeshInstance3D.new()
+	mi.name = "Montes"
+	mi.mesh = mc.fechar()
+	mi.material_override = mat_terra
+	_add(covas, mi)
+	var pa := _box(covas, "Pa", Vector3(0.04, 1.3, 0.04), Vector3(-9.0, _chao_em(-9.0, -25.0) + 0.6, -25.0), "madeira_escura")
+	pa.rotation_degrees.z = 14.0
+
+	var e := ManhaSangue.new()
+	e.name = "ManhaSangue"
+	_add(cena, e)
+	e.ordem = 1
+	e.inicio = Vector3(2.55, T0, 3.4)
+	e.olhar = Vector3(6.5, T0 + 0.9, 3.4)
+	e.mortos = mortos
+	e.nas_costas_padrao = &"Sansão"
+	var costas_p: Vector3 = mortos[&"Sansão"][0]
+	e.nas_costas_onde = costas_p
+	e.pocas = pocas
+	e.gosma = gosma
+	e.no_telhado = no_alto
+	e.covas = covas
+	e.escada = escada
+	e.subida = subida
+	e.olhar_subindo = topo + Vector3(1.0, 0.4, 0)
+	e.olhar_chegando = Vector3(CUMEEIRA.x, CUMEEIRA.y, -1.0)
+	e.vidraca = v23
+	e.estilhacos = noite.estilhacos
+	e.vidraca_nova = nova
+	e.diante_da_janela = diante
+	e.banco_ford = ford + Vector3(-0.05, 0, -0.2)
+	e.olhar_ford = Vector3(40.0, 1.2, -18.0)
+	e.ver_quintal = quintal
+	e.no_alto = alto_area
+	e.olhar_cao = olhar_cao
+	e.subir = subir
+	e.descer = descer
+	e.por_vidraca = por
+	e.ir_brattleboro = ir
+	e.som_moscas = _sfx("moscas.wav")
+	e.som_degrau = _sfx("escada_degrau.wav")
+	e.som_vidraca = _sfx("janela.wav")
+	e.som_motor = _sfx("ford_partida.wav")
+	var frases: Dictionary[StringName, NarrationLine] = {}
+	for id: String in ["pocas", "telhado", "costas", "vidracas", "brattleboro"]:
+		frases[StringName(id)] = load("res://narrative/narration/akeley_manha_%s.tres" % id)
+	e.frases = frases
+
+
+## Uma poça torta (sangue, gosma): um leque de 18 pontas de raio irregular, um
+## pouco acima do chão (`altura(x, z)`), com a cor variando de leve.
+func _poca(pai: Node, nome: String, c: Vector3, raio: float, cor: Color, mat: Material, altura: Callable, rng: RandomNumberGenerator) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 18
+	var raios: Array[float] = []
+	for k in n:
+		raios.append(raio * rng.randf_range(0.6, 1.25))
+	var meio := Vector3(c.x, float(altura.call(c.x, c.z)) + 0.014, c.z)
+	for k in n:
+		var a0 := TAU * k / n
+		var a1 := TAU * (k + 1) / n
+		var p0 := Vector3(c.x + cos(a0) * raios[k], 0, c.z + sin(a0) * raios[k])
+		var p1 := Vector3(c.x + cos(a1) * raios[(k + 1) % n], 0, c.z + sin(a1) * raios[(k + 1) % n])
+		p0.y = float(altura.call(p0.x, p0.z)) + 0.012
+		p1.y = float(altura.call(p1.x, p1.z)) + 0.012
+		for v: Vector3 in [meio, p0, p1]:
+			st.set_normal(Vector3.UP)
+			st.set_color(cor * (1.0 if v == meio else 0.8))
+			st.add_vertex(v)
+	var mi := MeshInstance3D.new()
+	mi.name = nome
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(pai, mi)
+
+
+## Uma caixa de colisão girada (o telhado andável).
+func _forma(corpo: Node, nome: String, tam: Vector3, pos: Vector3, rot: Vector3) -> void:
+	var f := CollisionShape3D.new()
+	f.name = nome
+	var b := BoxShape3D.new()
+	b.size = tam
+	f.shape = b
+	f.position = pos
+	f.rotation = rot
+	_add(corpo, f)
+
 
 ## O rifle de repetição de alavanca (provisório em primitivas, ao longo de -Z): a
 ## coronha, a caixa da culatra, a alavanca em argola, o depósito tubular e o cano.
