@@ -45,6 +45,21 @@ o que esperava.
 ## 0. Prioridade máxima: o que mudou desde o playtest 11
 **F4** leva direto à fazenda; **F2** lá pula a etapa em curso.
 
+### As fotografias do Dia 2, novas (2026-12-21, a F9)
+As dez fotografias de Akeley agora são cenas 3D fotografadas e reveladas em sépia (a
+pegada na lama, a caverna, o círculo de pedras, a pedra negra com o busto de Milton,
+os pântanos e a colina, a marca perto da casa, a casa com os cães e Akeley, e a de
+julho, o exército de pegadas), com o dobro da resolução; o cartão tem cantos
+arredondados e empena. (`docs/PLANO_FAZENDA.md`, F9.) Para ver: **F2** até o Dia 2
+ou 3, e "Examinar a fotografia".
+- [ ] **Na mesa**, as nove leem como fotografias diferentes, de longe?
+- [ ] **De perto (a roda):** a pegada ("a pior de todas") assusta? A casa e Akeley
+      com os cães, a pedra com os hieróglifos — leem como no livro?
+- [ ] **A lupa** acha os detalhes onde eles estão agora (os rastros diante da
+      caverna, a grama gasta do círculo, os hieróglifos, a marca junto da casa, Akeley
+      no gramado)?
+- [ ] **O cartão empenado** (as bordas levantando) fica bom, ou parece defeito?
+
 ### A noite do telhado contada pelo som (2026-10-22)
 Pedido: *"o astro aqui deva ser os efeitos sonoros."* Jogue com fones de ouvido. Cada
 fato acontece primeiro só em som, e a frase da carta vem depois, como eco.
@@ -384,6 +399,20 @@ os beats existirem). No build de teste, **F4** vai direto ao Interlúdio como Ak
       acender a lareira e ficar diante do fogo, com o copo."*
 - [ ] **"Deixar sem resposta"** (Dia 2) confundiu no playtest 2. Trocar por algo como
       *"Encerrar o debate nos jornais"*?
+- [ ] **As falas compostas da fazenda** (💭, o que Akeley diz parado 35 s): na rotina,
+      *"Primeiro os cães. Estão com fome."* · *"Falta a água deles, da bomba do
+      poço."* · *"A lenha para a noite, antes que escureça."* · *"A lenha vai para a
+      lareira do escritório."* · *"O portão do celeiro ainda está aberto."*; na
+      preparação, os lembretes e *"A lua cheia ainda os seguraria — se as nuvens
+      deixassem."*; na noite, *"Agora, esperar. Junto ao fogo, com o rifle no colo."* ·
+      *"A luz. Com ela acesa, eles me veem e eu não os vejo."* · *"As janelas. Uma
+      fresta na veneziana basta."*
+
+**O que vem depois da demo (2026-12-21)**
+- [ ] **O roteiro do Ato II** (`docs/PLANO_ATO2.md`): o trem, a estação de
+      Brattleboro e Noyes, a estrada até a fazenda, as pegadas na poeira — proposto
+      cena a cena, com seis perguntas no fim (a primeira: fazer antes o resto do
+      Interlúdio, que é na fazenda já feita, ou o Ato II).
 
 **Visual e conteúdo**
 - [ ] **O visual dos sonhos** (pendência antiga): o que ainda falta neles?

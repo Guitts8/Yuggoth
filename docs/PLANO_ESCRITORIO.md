@@ -1075,7 +1075,10 @@ fazenda (`docs/PLANO_FAZENDA.md`). Testes: fumaça e caminhos com 0 falhas.
    (e ficava abaixo dela). Agora a pilha acaba quando a última folha se ergue
    (`Diario._pose`), sempre acima da guarda. E o carinho: a capa sobe devagar até em
    pé e cai sobre o miolo, acelerando, com um baque surdo de couro (`som_fechar`).
-4. ❓ **As fotos: "dar uma melhorada"** — o usuário não sabe o quê. Proposta (aceita
+4. ✅ **As fotos: "dar uma melhorada"** — feito em 2026-12-21 (a F9 da fazenda,
+   `docs/PLANO_FAZENDA.md`: as dez fotografias são cenas 3D fotografadas e reveladas
+   em sépia por `tools/fotografar.tscn`, com o dobro da resolução, e o cartão tem
+   cantos arredondados e empena). O usuário não sabia o quê. Proposta (aceita
    com o "pode seguir"): fotografar as nossas cenas 3D, em sépia, com mais resolução,
    e o cartão com cantos e empenamento. **Fica para depois da F4 da fazenda**: a foto
    da casa de Akeley pede a casa (feita), os cães e o próprio Akeley; e o círculo de

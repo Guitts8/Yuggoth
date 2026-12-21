@@ -3859,6 +3859,8 @@ func _debate(parent: Node) -> void:
 
 ## As fotografias de Akeley (cap. II): chegam no Dia 2 e ficam no escritório.
 ## [textura, título, descrição, [hotspots: uv, flag, texto, zoom mínimo, exposição]]
+## As imagens são cenas 3D fotografadas por tools/fotografar.tscn (F9 da fazenda),
+## que imprime o uv de cada detalhe: mudando uma cena, copie o uv para cá.
 const FOTOS := [
 	# "A pior de todas era a pegada" (cap. II): a foto que mais apavora Wilmarth.
 	["foto_pegada", "Fotografia — a pegada",
@@ -3867,13 +3869,13 @@ const FOTOS := [
 		{flag = &"viu_foto_pegada", exposure = 0.05}],
 	["foto_caverna", "Fotografia — a caverna",
 		"Uma exposição longa, em sombra funda: a boca de uma caverna na mata, entupida por um matacão de uma regularidade arredondada.",
-		[[Vector2(0.5, 0.85), &"viu_rastros_caverna", "Com a lupa: no chão nu diante da caverna, uma rede densa de rastros curiosos — iguais ao da outra fotografia.", 0.85, 0.03]]],
+		[[Vector2(0.48, 0.72), &"viu_rastros_caverna", "Com a lupa: no chão nu diante da caverna, uma rede densa de rastros curiosos — iguais ao da outra fotografia.", 0.85, 0.03]]],
 	["foto_circulo", "Fotografia — o círculo de pedras",
 		"Um círculo de pedras de pé, como de druidas, no alto de uma colina selvagem. Ao fundo, um verdadeiro mar de montanhas desabitadas.",
-		[[Vector2(0.5, 0.8), &"viu_circulo", "Em volta do círculo a grama está muito batida e gasta. Nem com a lupa encontro uma única pegada.", 0.85, 0.0]]],
+		[[Vector2(0.25, 0.54), &"viu_circulo", "Em volta do círculo a grama está muito batida e gasta. Nem com a lupa encontro uma única pegada.", 0.85, 0.0]]],
 	["foto_pedra", "Fotografia — a pedra negra",
 		"A grande pedra negra de Round Hill, sobre a mesa do escritório de Akeley: fileiras de livros e um busto de Milton ao fundo. Que princípios geométricos guiaram o corte dela, eu não saberia dizer.",
-		[[Vector2(0.58, 0.55), &"viu_hieroglifos", "Distingo poucos hieróglifos, mas um ou dois me dão um choque: o estudo me ensinou a ligá-los aos sussurros mais blasfemos — de coisas que tiveram uma espécie de meia-existência louca antes de a terra ser feita.", 0.85, 0.05]]],
+		[[Vector2(0.44, 0.66), &"viu_hieroglifos", "Distingo poucos hieróglifos, mas um ou dois me dão um choque: o estudo me ensinou a ligá-los aos sussurros mais blasfemos — de coisas que tiveram uma espécie de meia-existência louca antes de a terra ser feita.", 0.85, 0.05]]],
 	["foto_pantano_1", "Fotografia — pântano",
 		"Uma cena de pântano que parece trazer marcas de uma ocupação escondida e malsã.", []],
 	["foto_colina", "Fotografia — colina",
@@ -3882,10 +3884,10 @@ const FOTOS := [
 		"Outra cena de pântano, com as mesmas marcas de uma ocupação escondida e malsã.", []],
 	["foto_marca", "Fotografia — marca perto da casa",
 		"Uma marca estranha no chão, bem perto da casa de Akeley, fotografada na manhã seguinte a uma noite em que os cães latiram mais do que nunca. Muito borrada.",
-		[[Vector2(0.52, 0.58), &"viu_marca_casa", "Não dá para tirar conclusão segura — mas ela parece diabolicamente com a outra marca de garra, a do planalto deserto.", 0.6, 0.02]]],
+		[[Vector2(0.49, 0.55), &"viu_marca_casa", "Não dá para tirar conclusão segura — mas ela parece diabolicamente com a outra marca de garra, a do planalto deserto.", 0.6, 0.02]]],
 	["foto_casa", "Fotografia — a casa de Akeley",
 		"Uma casa branca e bem cuidada, de dois andares e sótão, com cerca de um século e um quarto; gramado aparado, caminho ladeado de pedras, uma porta georgiana de bom gosto.",
-		[[Vector2(0.58, 0.72), &"viu_akeley_foto", "No gramado, vários cães policiais enormes, sentados junto a um homem de rosto agradável e barba grisalha aparada — o próprio Akeley, seu próprio fotógrafo: a pera do disparador na mão direita.", 0.6, 0.0]]],
+		[[Vector2(0.51, 0.65), &"viu_akeley_foto", "No gramado, vários cães policiais enormes, sentados junto a um homem de rosto agradável e barba grisalha aparada — o próprio Akeley, seu próprio fotógrafo: a pera do disparador na mão direita.", 0.6, 0.0]]],
 ]
 
 

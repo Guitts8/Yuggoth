@@ -269,6 +269,14 @@ portas que só deixavam sair — viraram "O playtest 12: as animações, o reesp
 as portas", abaixo, todos feitos. **Próximo:** o usuário confere (`docs/PLAYTEST.md`,
 seção 0); depois a F9 e o playtest com 5+ pessoas.
 
+**2026-12-21** (enquanto o usuário não podia jogar): a **sessão de tester 4** (a
+fazenda fora do roteiro, o macaco só na fazenda; três travamentos do F2 e das
+conduções corrigidos), a física dos cães medida (o cão parado não chama a física), a
+**F9** (as fotografias do Dia 2 feitas das cenas 3D, e o cartão empenado) e a
+proposta de roteiro do **Ato II** (`docs/PLANO_ATO2.md`). **Próximo:** o usuário
+termina de conferir o playtest 12 (`docs/PLAYTEST.md`, seção 0, agora com as fotos)
+e responde as perguntas do Ato II; depois, o playtest com 5+ pessoas.
+
 ## O desempenho (2026-10-16)
 O usuário: *"O modelo da fazenda tem travado muito a máquina, será que está pesado?"*
 A máquina dele tem placa integrada (Intel UHD Graphics). Medido no jogo
@@ -664,8 +672,40 @@ Nenhum bug do jogo de verdade: a fazenda aguenta a pausa, o menu e a ordem troca
    A história continua."* → menu (o fim provisório de 30 s só vale se a cena não tiver
    a noite). O checkpoint é o começo do Interlúdio (a troca de fase da tinta salva); o
    teste de fumaça joga o recorte inteiro, do quintal ao menu.
-9. 🔧 **Depois: as fotografias do Dia 2** feitas das nossas cenas 3D (a casa com os
-   cães e Akeley, o círculo de pedras, a caverna) — playtest 10, item 4.
+9. ✅ **F9 — As fotografias do Dia 2** feitas das nossas cenas 3D (2026-12-21,
+   enquanto o usuário não jogava; playtest 10, item 4 do escritório). `tools/fotografar.tscn`
+   (rodar **sem** `--headless`: precisa da placa, mas cada cena é pequena, uma imagem
+   só, e sai sozinho; `FOTOS=casa,pedra` só essas) monta cada foto como uma cena 3D
+   num SubViewport com mundo próprio, renderiza 3× maior, reduz e **revela** como
+   uma kodak de 1928: a luminância, a curva da emulsão, o foco mole, o grão, a
+   vinheta, o sépia, a poeira e um risco. Um ruído triplanar (`_detalhe`) dá grão às
+   superfícies, que sem ele pareciam brinquedo. As dez:
+   - **a pegada**: a lama com a marca de garra carimbada na grade de alturas
+     (`_garra`: a almofada, os pares de pinças serrilhadas em direções opostas, o
+     rebordo), os seixos e as folhas de capim dando a escala, o sol rasante;
+   - **a marca perto da casa**: a mesma marca, mais rasa e borrada, entre patas de
+     cão (`_pata`), o capim e o canto do tabuado;
+   - **o exército de pegadas**: fileiras de marcas na lama da estrada, de frente para
+     uma linha cerrada de patas de cães;
+   - **a caverna**: o bosque do disco (`vistas.bosque`), a boca entupida pelo matacão,
+     a rede de rastros no chão diante dela, em sombra funda;
+   - **o círculo de pedras**: lajes brutas de pé (`_laje`) no alto arredondado de um
+     morro, a grama gasta em volta, o mar de montanhas atrás;
+   - **a pedra negra**: na mesa de Akeley, um bloco de faces tortas com os hieróglifos,
+     as fileiras de livros e o busto de Milton numa coluna;
+   - **o pântano** (duas) e **a colina**: as poças, os juncos, as bétulas mortas, as
+     cicutas; e a ocupação escondida — o rastro de juncos pisados até um monte de
+     pedras arrumado demais, a clareira de juncos deitados com estacas em volta, o
+     terraço chato com a fileira de buracos redondos;
+   - **a casa de Akeley**: a casa da fazenda de verdade (só os pedaços perto dela), o
+     gramado, o caminho de pedras caiadas, e no gramado os cães sentados junto de
+     Akeley (uma `Pessoa` grisalha, com a barba aparada e a pera do disparador na mão
+     direita, o cabo saindo do quadro).
+   A ferramenta imprime o uv de cada detalhe examinável na imagem, e os pontos da lupa
+   (`gerar_escritorio.FOTOS`) foram para lá. O `gerar_assets` não desenha mais as
+   fotos. E o **cartão** (`Fotografia`): cantos arredondados e o papel empenado, as
+   bordas levantando (cada cópia do seu jeito) — o contorno em pedaços de 1 cm, senão
+   a corda dos lados passava por cima do empeno e cobria a imagem (visto em captura).
 
 ## O playtest 11 (2026-10-14): a reforma antes da F7
 O usuário jogou a fazenda até a F5: *"precisamos melhorar completamente a parte da

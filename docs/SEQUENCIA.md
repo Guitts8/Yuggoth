@@ -274,7 +274,9 @@ Noite sem sonho: fecha o caderno, levanta; tela preta, cartão *"Fim de maio."*,
   do que se ouvia na mata, as formas rosadas, a narrativa cósmica, a lista de nomes
   (Yuggoth, Cthulhu, Nyarlathotep...). Ao fechá-la: *"Minha cabeça girava; e onde
   antes eu tentara explicar as coisas, comecei a acreditar..."*
-- **As nove fotografias** (ficam na mesa nos dias seguintes; examináveis; zoom = lupa):
+- **As nove fotografias** (ficam na mesa nos dias seguintes; examináveis; zoom = lupa;
+  cenas 3D fotografadas e reveladas em sépia por `tools/fotografar.tscn`, no cartão de
+  cantos arredondados que empena — a F9, 2026-12-21):
   | Foto | Detalhe de perto |
   |---|---|
   | **A pegada** — *"A pior de todas"* (exposição sobe ao examinar) | as pinças serrilhadas, "horrivelmente parecida com a de um caranguejo" |
