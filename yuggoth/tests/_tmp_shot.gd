@@ -52,6 +52,14 @@ func _ready() -> void:
 		await _perf_fazenda()
 		get_tree().quit()
 		return
+	if OS.get_environment("SHOT_MODO") == "contar":
+		await _contar_fazenda()
+		get_tree().quit()
+		return
+	if OS.get_environment("SHOT_MODO") == "manha":
+		await _manha_fotos()
+		get_tree().quit()
+		return
 	if OS.get_environment("SHOT_MODO") == "fazenda":
 		await _fazenda_fotos()
 		get_tree().quit()
@@ -1581,3 +1589,200 @@ func _plog(texto: String) -> void:
 	f.seek_end()
 	f.store_line("%7.1f s  %s" % [Time.get_ticks_msec() / 1000.0, texto])
 	f.close()
+
+
+## SHOT_MODO=manha: a manhã do sangue (o Interlúdio, etapa 1, I2), no jogo
+## completo; SHOT_EXTRA="ox,oy,oz>ax,ay,az|..." (sem ele, os pontos de sempre).
+func _manha_fotos() -> void:
+	Fazenda.demo = false
+	GameState.reset()
+	GameState.set_flag(&"prologo_concluido")
+	GameState.set_value(&"dia", 6)
+	GameState.set_flag(&"interludio")
+	GameState.set_value(&"interludio_etapa", 1)
+	await SceneDirector.change_level("res://levels/fazenda/fazenda.tscn", &"Entardecer", false)
+	await _s(4.0)
+	Narrator.cancel()
+	var faz := root.find_child("Fazenda", true, false) as Fazenda
+	var p := faz.player
+	var pontos := [
+		Vector3(16.0, 0, 7.0), Vector3(10.0, 0.3, 3.0),
+		Vector3(11.4, 0, 4.2), Vector3(9.8, 0.1, 3.3),
+		Vector3(-9.0, 0, -0.5), Vector3(-3.6, 3.5, -2.6),
+		Vector3(1.6, 11.0, 0.5), Vector3(3.6, 8.6, 4.0),
+		Vector3(3.3, 0.6, 4.3), Vector3(3.3, 1.5, 6.5),
+	]
+	var extra := OS.get_environment("SHOT_EXTRA")
+	if extra:
+		pontos.clear()
+		for par in extra.split("|"):
+			var oa := par.split(">")
+			var o := oa[0].split_floats(",")
+			var a := oa[1].split_floats(",")
+			pontos.append(Vector3(o[0], o[1], o[2]))
+			pontos.append(Vector3(a[0], a[1], a[2]))
+	for i in range(0, pontos.size(), 2):
+		p.global_position = pontos[i]
+		p.velocity = Vector3.ZERO
+		await _s(1.2)
+		var alvo: Vector3 = pontos[i + 1]
+		p.look_at(Vector3(alvo.x, p.global_position.y, alvo.z))
+		var d := alvo - p.camera.global_position
+		p.head.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+		await _s(0.8)
+		await _shot("%s_%d" % [tag, i / 2])
+
+
+## SHOT_MODO=contar (headless): sem render, o que cada passada desenharia — a vista
+## (triângulos no campo da câmera), a sombra do sol (lançadores no alcance) e cada
+## luz com sombra (triângulos na esfera × passadas). Entardecer, noite e manhã.
+var _tris_cache := {}
+
+func _contar_fazenda() -> void:
+	Settings.set_value(&"qualidade", int(OS.get_environment("QUALIDADE")) if OS.get_environment("QUALIDADE") != "" else 0)
+	var manha := OS.get_environment("CONTAR") == "manha"
+	GameState.reset()
+	GameState.set_flag(&"prologo_concluido")
+	GameState.set_value(&"dia", 6)
+	GameState.set_flag(&"interludio")
+	if manha:
+		Fazenda.demo = false
+		GameState.set_value(&"interludio_etapa", 1)
+	await SceneDirector.change_level("res://levels/fazenda/fazenda.tscn", &"Entardecer", false)
+	var faz := root.find_child("Fazenda", true, false) as Fazenda
+	var p := faz.player
+	if manha:
+		await _s(4.0)
+		var pontos := [
+			[Vector3(16.0, 0, 7.0), Vector3(10.0, 0.3, 3.0)],
+			[Vector3(11.4, 0, 4.2), Vector3(9.8, 0.1, 3.3)],
+			[Vector3(-9.0, 0, -0.5), Vector3(-3.6, 3.5, -2.6)],
+			[Vector3(1.6, 11.0, 0.5), Vector3(3.6, 8.6, 4.0)],
+			[Vector3(3.3, 0.6, 4.3), Vector3(3.3, 1.5, 6.5)],
+			[Vector3(2.55, 0.6, 3.4), Vector3(6.5, 1.5, 3.4)],
+			[Vector3(-6, 0.1, -24), Vector3(-60, 5, -24)],
+		]
+		if OS.get_environment("CONTAR_SO_MEMORIA") == "":
+			for pt: Array in pontos:
+				await _contar_em(p, pt[0], pt[1], "manha")
+		# Cresce algo sem parar? Parado no quintal, junto da gosma, no telhado.
+		var ms := faz.etapa_atual as ManhaSangue
+		var lugares := [Vector3(16.0, 0, 7.0), (ms.gosma[0] if ms and ms.gosma.size() > 0 else Vector3(10, 0, 3)), Vector3(1.6, 11.0, 0.5)]
+		for lugar: Vector3 in lugares:
+			p.global_position = lugar
+			p.velocity = Vector3.ZERO
+			for k in 8:
+				await _s(1.5)
+				_plog("MEM em %s: objetos %d, recursos %d, nos %d, orfaos %d, estatica %.1f MB, sonho %.2f" % [lugar, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, GameState.get_value(&"sonho", 0.0)])
+		return
+	Engine.time_scale = 6.0
+	await _until(func() -> bool: return not faz.descendo, 60.0)
+	Engine.time_scale = 1.0
+	await _contar_em(p, Vector3(12, 0.1, 0), Vector3(0, 1.5, 0), "entardecer")
+	await _contar_em(p, Vector3(-6, 0.1, -24), Vector3(-60, 5, -24), "entardecer")
+	faz.rotina.pular()
+	await _until(func() -> bool: return faz.preparacao._ativa, 30.0)
+	faz.preparacao.pular()
+	var n := faz.noite_telhado
+	await _until(func() -> bool: return n.etapa == NoiteTelhado.Etapa.SENTAR, 30.0)
+	faz.teto = 1.0
+	faz.entardecer = 1.0
+	faz.noite = 0.8
+	await _s(1.0)
+	await _contar_em(p, Vector3(2.7, 0.6, 4.2), n.sentar.global_position, "noite")
+	await _contar_em(p, Vector3(12, 0.1, 0), Vector3(0, 1.5, 0), "noite")
+
+
+func _tris(m: Mesh) -> int:
+	if m == null:
+		return 0
+	if _tris_cache.has(m):
+		return _tris_cache[m]
+	var t := 0
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		t += (idx.size() if idx.size() > 0 else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	_tris_cache[m] = t
+	return t
+
+
+func _visivel(n: Node3D) -> bool:
+	return n.is_visible_in_tree()
+
+
+func _contar_em(p: Player, o: Vector3, alvo: Vector3, estado: String) -> void:
+	p.global_position = o
+	p.velocity = Vector3.ZERO
+	await _s(0.6)
+	p.global_position = o
+	p.look_at(Vector3(alvo.x, o.y, alvo.z))
+	var d := alvo - p.camera.global_position
+	p.head.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+	await get_tree().process_frame
+	var cam := p.camera
+	var planos := cam.get_frustum()
+	var cp := cam.global_position
+	var malhas: Array[MeshInstance3D] = []
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		if _visivel(m) and m.mesh:
+			malhas.append(m)
+	var vista := 0
+	for m in malhas:
+		var bb := m.global_transform * m.get_aabb()
+		if _no_frustum(bb, planos):
+			vista += _tris(m.mesh)
+	var linhas := PackedStringArray()
+	var total_sombra := 0
+	for l: Light3D in root.find_children("*", "Light3D", true, false):
+		if not _visivel(l) or l.light_energy <= 0.001 or l.get_world_3d() != cam.get_world_3d():
+			continue
+		if l is DirectionalLight3D:
+			var dl := l as DirectionalLight3D
+			var alc := dl.directional_shadow_max_distance
+			var t := 0
+			var objs := 0
+			if dl.shadow_enabled:
+				for m in malhas:
+					if m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+						continue
+					var bb := m.global_transform * m.get_aabb()
+					# o volume do sol: os lançadores perto da câmera, mais os que estão entre eles e o sol
+					if bb.grow(alc).has_point(cp):
+						t += _tris(m.mesh)
+						objs += 1
+			var faixas: int = [1, 2, 4][dl.directional_shadow_mode]
+			total_sombra += t * faixas
+			linhas.append("    SOL energia %.2f sombra %s alcance %.0f faixas %d: %d objetos, %d tri (x%d = %d)  dir %s" % [dl.light_energy, dl.shadow_enabled, alc, faixas, objs, t, faixas, t * faixas, (-dl.global_basis.z).snappedf(0.01)])
+		elif l is OmniLight3D or l is SpotLight3D:
+			var r: float = l.omni_range if l is OmniLight3D else l.spot_range
+			if not l.shadow_enabled:
+				linhas.append("    %s energia %.2f sem sombra (r %.1f)" % [l.get_path().get_concatenated_names().right(40), l.light_energy, r])
+				continue
+			var t := 0
+			for m in malhas:
+				if m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					continue
+				var bb := m.global_transform * m.get_aabb()
+				if bb.grow(r).has_point(l.global_position):
+					t += _tris(m.mesh)
+			var passadas := 1
+			if l is OmniLight3D:
+				passadas = 6 if (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_CUBE else 2
+			total_sombra += t * passadas
+			linhas.append("    %s energia %.2f SOMBRA r %.1f: %d tri (x%d = %d)" % [l.get_path().get_concatenated_names().right(40), l.light_energy, r, t, passadas, t * passadas])
+	_plog("CONTAR %-10s em %s: vista %d tri; sombras %d tri" % [estado, o, vista, total_sombra])
+	for li in linhas:
+		_plog(li)
+
+
+func _no_frustum(bb: AABB, planos: Array[Plane]) -> bool:
+	for pl in planos:
+		var v := bb.position
+		# o vértice mais à frente do plano (normal para fora do frustum)
+		if pl.normal.x < 0: v.x += bb.size.x
+		if pl.normal.y < 0: v.y += bb.size.y
+		if pl.normal.z < 0: v.z += bb.size.z
+		if pl.distance_to(v) > 0.0:
+			return false
+	return true

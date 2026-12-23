@@ -337,6 +337,34 @@ Feito:
   pensando menos vezes) só se o playtest 12 mostrar que o processador é o gargalo —
   na placa integrada, o mais provável é a placa.
 
+### O PC travou de novo (2026-12-23)
+O usuário: *"o último teste travou o PC, creio que tenha algo acontecendo que deve
+ser mudado"*. Foi uma captura renderizada da manhã do sangue (`_tmp_shot`,
+`SHOT_MODO=manha`), 49 s depois de abrir; a de 2026-12-21 às 13:09 também. O
+registro do Windows: desligamento inesperado (Kernel-Power 41, sem tela azul, pelo
+botão), **sem** o aviso de driver de vídeo reiniciado — a máquina inteira para, o
+driver não se recupera. É o padrão de 16/10 e 21/10.
+- Contado sem desenhar (`SHOT_MODO=contar` no `_tmp_shot`, Baixa): a manhã pesa uns
+  20% a mais que a noite do telhado, que foi jogada sem travar — o sol (~360 mil
+  triângulos de sombra) e o fogo (~260 mil) contra o lampião e o fogo (~510 mil); na
+  vista, 70–255 mil. Nenhuma peça nova pesa (as poças não fazem sombra). Parado
+  45 s no quintal, junto da gosma e no telhado, nada cresce (objetos, recursos,
+  memória). Não há um culpado no conteúdo: a suspeita é a Intel UHD com o D3D12.
+- ✅ **De dia, os lampiões apagam e o fogo baixa às brasas** (`Fazenda._dia_claro`,
+  no amanhecer e ao continuar numa etapa): o querosene dos que ficaram acesos (o do
+  vestíbulo e o da cozinha) acaba, e a lareira fica em `BRASAS`, **sem sombra**. Era
+  um descuido (acesos em pleno dia) e tira a sombra do fogo da manhã. A etapa que
+  reacender o fogo à noite religa a sombra da luz dele. O `caminhos_test` confere.
+- ✅ **Na Baixa, 30 quadros por segundo** (`Settings.NIVEIS[0].fps`, `Engine.max_fps`;
+  sem teto no headless, onde os testes correm 8× e os passos de física por quadro
+  não dariam conta): a placa não fica sempre no limite.
+- 🔧 **Próximo, com o usuário:** uma rodada com `--rendering-driver vulkan` (é ele
+  quem roda: pode travar). Se não travar, o `project.godot` passa a Vulkan no
+  Windows.
+- Regra nova para o assistente: **captura renderizada da fazenda nesta máquina só com
+  o usuário pedindo** (vale como medição na placa); a conferência visual da fazenda
+  fica para o playtest dele.
+
 ## A sessão de tester 4 (2026-12-21)
 Enquanto o usuário não jogava o playtest 12 (*"enquanto eu não consigo fazer o
 playtest 12, o que você poderia fazer?"* — *"pode fazer tudo"*): a fazenda como um
@@ -1181,8 +1209,11 @@ Duas rodadas de perguntas sobre a proposta acima; isto vale por cima dela.
    (até a I8). O `caminhos_test` (`_interludio_continua`) joga o caminho completo; os
    outros testes ficam na demo (`Fazenda.demo = true`). Captura: `SHOT_MODO=fazenda
    SHOT_MANHA=1`.
-2. **I2 — A manhã do sangue** (segunda): as poças, os cinco cães, o de costas, a
-   escada e o telhado andável, a vidraça nova; o Ford sai.
+2. 🔧 **I2 — A manhã do sangue** (segunda): as poças, os cinco cães, o de costas, a
+   escada e o telhado andável, a vidraça nova; o Ford sai. Feita no ramo
+   `wip/i2-manha-sangue` (`ManhaSangue`); o `caminhos_test` (`_manha_de_segunda`)
+   joga tudo sem falha (2026-12-23). Falta ver em jogo: a captura travou o PC ("O PC
+   travou de novo"), então a conferência visual fica para o usuário.
 3. **I3 — "Falaram comigo"** (segunda à noite): os cães novos, a voz zumbida e a
    humana por cima dos latidos, a recusa.
 4. **I4 — A terça:** os seis mortos, as covas; **a estrada no Ford** (uma fase nova,

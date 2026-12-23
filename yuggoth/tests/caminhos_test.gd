@@ -77,7 +77,7 @@ func _ready() -> void:
 	for parte: Callable in [_textos, _modais_no_meio_das_cenas, _menu_no_meio_do_dia, _escada_com_a_carta,
 			_diario_vazio, _noite_sem_fogo, _estranhezas, _exame_na_ligacao_de_keene, _diario_na_ligacao_de_keene, _continuar_em_boston,
 			_legenda_presa, _depuracao_no_meio_das_cenas, _menu_no_fim_da_demo, _fazenda_fora_do_roteiro,
-			_menu_no_meio_da_noite, _depuracao_na_fazenda, _interludio_continua, _menu_pelo_teclado, _abertura_do_livro,
+			_menu_no_meio_da_noite, _depuracao_na_fazenda, _interludio_continua, _manha_de_segunda, _menu_pelo_teclado, _abertura_do_livro,
 			_acessibilidade, _menu_pelo_mouse, _prologo_fora_do_roteiro, _boston_em_todas_as_ordens, _macaco, _macaco_fazenda]:
 		var nome := parte.get_method().trim_prefix("_")
 		if (so.is_empty() and not nome.begins_with("macaco")) or nome in so:
@@ -1017,6 +1017,101 @@ func _interludio_continua() -> void:
 			[faz.descendo, faz.manha, faz.balde.visible, faz.player.input_enabled, faz.player.global_position, Narrator.voz] if faz else [])])
 	_check(faz != null and faz.noite_telhado.feita and faz.rotina.etapa == Rotina.Etapa.FIM and faz.preparacao.feita
 		and AudioDirector.get_ambience() == faz.som, "continuar: o domingo refeito, sem pássaros")
+	SceneDirector.clear_level()
+	Fazenda.demo = true
+
+
+# --- 7h. A manhã do sangue (I2) -------------------------------------------------------------
+
+## O Interlúdio direto numa etapa (como continuar um save nela), no jogo completo.
+func _interludio_na_etapa(n: int) -> Fazenda:
+	GameState.reset()
+	GameState.set_flag(&"prologo_concluido")
+	GameState.set_value(&"dia", 6)
+	for flag: StringName in [&"comecou_dia_6", &"leu_carta_akeley_quarta", &"escreveu_resposta_dia_6", &"interludio"]:
+		GameState.set_flag(flag)
+	GameState.set_value(&"interludio_etapa", n)
+	await SceneDirector.change_level(FAZENDA, &"Entardecer", false)
+	await _frames(3)
+	var faz := root.get(&"_level") as Fazenda
+	if faz:
+		await _until(func() -> bool: return faz.player.input_enabled, 20.0)
+	return faz
+
+
+## A segunda de manhã: as poças, os cinco mortos, o cão das costas, a escada e o
+## telhado andável (e não se cai dele), a vidraça nova, o Ford; e continuar depois
+## dela: o quintal limpo, as covas, a vidraça no lugar.
+func _manha_de_segunda() -> void:
+	Fazenda.demo = false
+	var faz := await _interludio_na_etapa(1)
+	var e := faz.get_node_or_null(^"ManhaSangue") as ManhaSangue if faz else null
+	_check(e != null and faz.etapa_atual == e, "a etapa 1: a manhã do sangue")
+	if e == null:
+		Fazenda.demo = true
+		return
+	var p := faz.player
+	var m := faz.get_node("Caes") as Matilha
+	await _seconds(2.0)
+	_check(m.mortos().size() == 5 and m.modo == Matilha.Modo.MANHA and e.pocas.visible and e.escada.visible,
+		"os cinco mortos, os vivos quietos, as poças, a escada (%d mortos)" % m.mortos().size())
+	_check(m.caes().filter(func(c: CaoIA) -> bool: return c.visible and not c.morto and not c.fugiu).size() == 6, "seis vivos")
+	# De dia, os lampiões apagados e o fogo nas brasas, sem sombra (a placa integrada).
+	var acesos := faz.preparacao.lampioes.filter(func(l: Lampiao) -> bool: return l.aceso or (l.luz and l.luz.visible))
+	var fogo := faz.preparacao.acender_lareira.fogo
+	_check(acesos.is_empty() and fogo.intensidade <= Fazenda.BRASAS + 0.01 and not fogo.luz.shadow_enabled,
+		"de dia: os lampiões apagados (%d acesos), o fogo nas brasas (%.2f), sem sombra" % [acesos.size(), fogo.intensidade])
+	# O quintal: as poças, e o eco.
+	p.global_position = Vector3(10.0, 0.2, 0.0)
+	await _until(func() -> bool: return e.viu_quintal, 10.0)
+	_check(e.viu_quintal, "no quintal: as poças (o eco da carta)")
+	# O cheiro, junto da gosma.
+	p.global_position = Vector3(e.gosma[0].x + 0.3, 0.2, e.gosma[0].z)
+	await _seconds(3.0)
+	_check(GameState.get_number(&"sonho") > 0.1, "junto da gosma, a imagem turva (%.2f)" % GameState.get_number(&"sonho"))
+	# O cão das costas.
+	var cao_p := e.olhar_cao.global_position
+	await _usar(p, e.olhar_cao, cao_p + Vector3(1.2, -0.3, 0.0), cao_p)
+	await _until(func() -> bool: return e.viu_costas and p.input_enabled, 30.0)
+	_check(e.viu_costas and p.input_enabled and is_zero_approx(p.abaixar), "o cão das costas (a frase), e ele se levanta")
+	# A escada e o telhado.
+	await _usar(p, e.subir, e.subida[0] + Vector3(-0.4, 0, 0), e.subir.global_position)
+	await _until(func() -> bool: return e._no_telhado and p.input_enabled, 40.0)
+	await _seconds(1.5)
+	_check(e._no_telhado and p.global_position.y > 6.6 and p.is_on_floor(), "subiu a escada: no telhado, de pé %s" % p.global_position)
+	# Andar até a gosma por cima do escritório, passando a cumeeira.
+	await _andar(p, [Vector3(1.4, 0, -2.0), Vector3(1.6, 0, 2.0), Vector3(3.2, 0, 3.0)], 30.0)
+	await _seconds(1.0)
+	_check(e.subiu and p.global_position.y > 7.0 and p.global_position.x > 2.0, "anda no telhado até a gosma, por cima do escritório %s" % p.global_position)
+	# Na beira, a parede invisível segura.
+	await _andar(p, [Vector3(8.0, 0, 3.0)], 6.0)
+	await _seconds(1.0)
+	_check(p.global_position.y > 6.0 and p.global_position.x < 6.7, "na beira do leste, não cai %s" % p.global_position)
+	# Descer.
+	await _andar(p, [Vector3(1.6, 0, 2.0), Vector3(1.4, 0, -2.0), Vector3(-2.4, 0, -2.6)], 30.0)
+	e.descer.interact(p)
+	await _until(func() -> bool: return not e._no_telhado and p.input_enabled, 40.0)
+	await _seconds(1.0)
+	_check(not e._no_telhado and p.global_position.y < 1.0 and p.is_on_floor(), "desce a escada %s" % p.global_position)
+	_check(e.ir_brattleboro.collision_layer == 0, "ainda falta a vidraça: o Ford espera")
+	# A vidraça.
+	await _usar(p, e.por_vidraca, e.diante_da_janela + Vector3(0, 0, -0.3), e.por_vidraca.global_position)
+	await _until(func() -> bool: return e.vidraca_posta and p.input_enabled, 30.0)
+	_check(e.vidraca.visible and not e.estilhacos.visible and not e.vidraca_nova.visible, "a vidraça nova no lugar, os cacos varridos")
+	# O Ford.
+	await _usar(p, e.ir_brattleboro, e.ir_brattleboro.global_position + Vector3(-0.6, -1.0, -0.9), e.ir_brattleboro.global_position)
+	await _until(func() -> bool: return e.feita, 40.0)
+	_check(e.feita and is_zero_approx(GameState.get_number(&"sonho")), "ao Ford: a etapa acaba (vai a Brattleboro)")
+	await _until(func() -> bool: return main_menu.visible, 120.0)
+	# Continuar depois dela (a etapa 2 ainda não existe: o que ficou da manhã).
+	faz = await _interludio_na_etapa(2)
+	e = faz.get_node_or_null(^"ManhaSangue") as ManhaSangue if faz else null
+	if e:
+		m = faz.get_node("Caes") as Matilha
+		await _seconds(1.0)
+		var vivos := m.caes().filter(func(c: CaoIA) -> bool: return c.visible)
+		_check(e.vidraca.visible and not e.pocas.visible and e.covas.visible and not e.escada.visible and vivos.size() == 6,
+			"depois da manhã: a vidraça no lugar, o quintal limpo, as covas, seis cães (%d)" % vivos.size())
 	SceneDirector.clear_level()
 	Fazenda.demo = true
 

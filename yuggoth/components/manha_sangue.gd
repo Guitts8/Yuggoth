@@ -130,6 +130,7 @@ func _montar() -> void:
 	escada.visible = true
 	vidraca_nova.visible = vidraca != null and not vidraca.visible
 	_matar(m)
+	_guardar_o_rifle()
 	if m:
 		m.modo = Matilha.Modo.MANHA
 	# As moscas, sobre cada morto.
@@ -146,6 +147,14 @@ func _montar() -> void:
 		add_child(a)
 		a.global_position = c.global_position + Vector3.UP * 0.3
 		_moscas.append(a)
+
+
+## De manhã, o rifle fica encostado (subir a escada com ele na mão não dá).
+func _guardar_o_rifle() -> void:
+	var r := fazenda.preparacao.rifle if fazenda and fazenda.preparacao else null
+	if r:
+		r.visible = false
+		r.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Os cinco: o que caiu no terceiro tiro (se estiver lá) é o das costas; os
@@ -422,6 +431,7 @@ func _ir() -> void:
 func restaurar(f: Fazenda) -> void:
 	super(f)
 	_vidraca_no_lugar()
+	_guardar_o_rifle()
 	for n: Node3D in [pocas, no_telhado, escada]:
 		if n:
 			n.visible = false

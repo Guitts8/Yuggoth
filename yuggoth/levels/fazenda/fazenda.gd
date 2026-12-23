@@ -91,6 +91,8 @@ var noite := 0.0
 var _noite_alvo := 0.0
 ## A luz cinzenta dos dias seguintes (0 → 1), por cima do entardecer e da noite.
 var manha := 0.0
+## O fogo da lareira de manhã: as brasas (Fogo.intensidade).
+const BRASAS := 0.22
 ## As etapas do resto do Interlúdio, em ordem, e a que corre agora.
 var etapas: Array[EtapaInterludio] = []
 var etapa_atual: EtapaInterludio
@@ -285,10 +287,38 @@ func _amanhecer() -> void:
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	t.tween_property(self, ^"manha", 1.0, duracao_amanhecer)
 	t.tween_property(self, ^"noite", 0.0, duracao_amanhecer * 0.8)
+	_dia_claro(duracao_amanhecer)
 	await t.finished
 	if not is_inside_tree():
 		return
 	player.input_enabled = true
+
+
+## Com o dia, o querosene dos lampiões que ficaram acesos acaba e o fogo da
+## lareira baixa às brasas, sem sombra (a luz é a do dia; 2026-12-23: tudo aceso
+## junto com o sol pesava a mais na placa integrada que travou o PC).
+func _dia_claro(segundos: float) -> void:
+	if preparacao == null:
+		return
+	for l in preparacao.lampioes:
+		if l == null or not (l.aceso or l._k > 0.0):
+			continue
+		l.aceso = false
+		if segundos <= 0.0:
+			l._k = 0.0
+			l._mostrar()
+			continue
+		var t := create_tween()
+		t.tween_property(l, ^"_k", 0.0, segundos * randf_range(0.4, 0.9)).set_delay(segundos * randf_range(0.05, 0.3))
+		t.tween_callback(l._mostrar)
+	var fogo := preparacao.acender_lareira.fogo if preparacao.acender_lareira else null
+	if fogo:
+		if fogo.luz:
+			fogo.luz.shadow_enabled = false
+		if segundos <= 0.0:
+			fogo.intensidade = minf(fogo.intensidade, BRASAS)
+		else:
+			create_tween().tween_property(fogo, ^"intensidade", minf(fogo.intensidade, BRASAS), segundos)
 
 
 ## As etapas a partir de `n`, cada uma com o checkpoint no começo; depois da
@@ -337,6 +367,7 @@ func _retomar(n: int) -> void:
 	_noite_alvo = 0.0
 	manha = 1.0
 	_aplicar(entardecer)
+	_dia_claro(0.0)
 	if som:
 		AudioDirector.play_ambience(som, 0.5)
 	var onde := inicio_manha

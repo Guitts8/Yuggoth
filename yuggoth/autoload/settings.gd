@@ -31,15 +31,16 @@ const QUALIDADES := ["Baixa", "Média", "Alta"]
 ## Por qualidade: o atlas da sombra do sol e o das luzes (px), quanto do alcance da
 ## sombra do sol fica (fração do que a fase pediu), em quantas faixas ela se parte,
 ## o filtro das sombras e se a sombra das luzes pontuais é cubo (6 passadas) ou
-## duplo paraboloide (2). O custo da fazenda está quase todo na sombra do sol
+## duplo paraboloide (2), e o teto de quadros por segundo (0: sem teto; na Baixa, 30,
+## para a placa integrada não ficar sempre no limite — 2026-12-23, o PC travou). O custo da fazenda está quase todo na sombra do sol
 ## (sessão de 2026-10-16: 1,2 milhão de triângulos por quadro só nela).
 const NIVEIS := [
 	{atlas_sol = 1024, atlas_luzes = 1024, alcance = 0.3, faixas = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
-		filtro = RenderingServer.SHADOW_QUALITY_HARD, cubo = false, ssao = RenderingServer.ENV_SSAO_QUALITY_VERY_LOW},
+		filtro = RenderingServer.SHADOW_QUALITY_HARD, cubo = false, ssao = RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, fps = 30},
 	{atlas_sol = 2048, atlas_luzes = 2048, alcance = 0.55, faixas = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
-		filtro = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, cubo = false, ssao = RenderingServer.ENV_SSAO_QUALITY_LOW},
+		filtro = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, cubo = false, ssao = RenderingServer.ENV_SSAO_QUALITY_LOW, fps = 0},
 	{atlas_sol = 4096, atlas_luzes = 4096, alcance = 1.0, faixas = -1,
-		filtro = RenderingServer.SHADOW_QUALITY_SOFT_LOW, cubo = true, ssao = RenderingServer.ENV_SSAO_QUALITY_MEDIUM},
+		filtro = RenderingServer.SHADOW_QUALITY_SOFT_LOW, cubo = true, ssao = RenderingServer.ENV_SSAO_QUALITY_MEDIUM, fps = 0},
 ]
 
 ## Trocável em testes para não sobrescrever as preferências do jogador.
@@ -131,6 +132,9 @@ func _aplicar_qualidade() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(n.filtro)
 	RenderingServer.positional_soft_shadow_filter_set_quality(n.filtro)
 	RenderingServer.environment_set_ssao_quality(n.ssao, n.ssao != RenderingServer.ENV_SSAO_QUALITY_MEDIUM, 0.5, 2, 50.0, 300.0)
+	# Sem tela (os testes, acelerados 8×), sem teto: os passos de física por quadro
+	# não dariam conta.
+	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" else n.fps
 	if is_inside_tree():
 		var pilha: Array[Node] = [get_tree().root]
 		while not pilha.is_empty():

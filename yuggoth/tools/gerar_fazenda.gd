@@ -3060,24 +3060,31 @@ func _manha_sangue() -> void:
 	rng.seed = 903
 	var mat_sangue := StandardMaterial3D.new()
 	mat_sangue.vertex_color_use_as_albedo = true
-	mat_sangue.roughness = 0.16
-	mat_sangue.metallic_specular = 0.7
+	mat_sangue.roughness = 0.25
+	mat_sangue.metallic_specular = 0.45
 	var mat_gosma := StandardMaterial3D.new()
 	mat_gosma.vertex_color_use_as_albedo = true
 	mat_gosma.roughness = 0.06
 	mat_gosma.metallic_specular = 0.9
-	var sangue := Color(0.22, 0.03, 0.03)
-	var verde := Color(0.3, 0.42, 0.1)
+	var sangue := Color(0.09, 0.015, 0.012)
+	var verde := Color(0.2, 0.3, 0.05)
 	var no_chao := func(x: float, z: float) -> float: return _chao_em(x, z)
 
 	# As poças do quintal da frente (onde os cães lutaram e os tiros foram).
 	var pocas := _group(g, "Pocas")
 	for c: Vector3 in [Vector3(10.2, 0, 3.0), Vector3(11.5, 0, -1.5), Vector3(13.6, 0, 5.8), Vector3(8.6, 0, 8.8),
 			Vector3(9.0, 0, -4.4), Vector3(15.0, 0, 1.0), Vector3(3.6, 0, 7.4)]:
-		_poca(pocas, "Sangue", c, rng.randf_range(0.45, 0.9), sangue, mat_sangue, no_chao, rng)
+		_poca(pocas, "Sangue", c, rng.randf_range(0.3, 0.6), sangue, mat_sangue, no_chao, rng)
+		# Respingos em volta.
+		for k in 6:
+			var r := Vector3(rng.randf_range(-1.2, 1.2), 0, rng.randf_range(-1.2, 1.2))
+			_poca(pocas, "Respingo", c + r, rng.randf_range(0.05, 0.13), sangue, mat_sangue, no_chao, rng)
 	var gosma := PackedVector3Array()
 	for c: Vector3 in [Vector3(11.0, 0, 1.2), Vector3(12.6, 0, 4.2), Vector3(9.6, 0, 6.6), Vector3(14.2, 0, -2.6), Vector3(4.4, 0, 8.2)]:
-		_poca(pocas, "Gosma", c, rng.randf_range(0.35, 0.7), verde, mat_gosma, no_chao, rng)
+		_poca(pocas, "Gosma", c, rng.randf_range(0.3, 0.55), verde, mat_gosma, no_chao, rng)
+		for k in 4:
+			var r := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
+			_poca(pocas, "GosmaPingo", c + r, rng.randf_range(0.06, 0.14), verde, mat_gosma, no_chao, rng)
 		gosma.append(c)
 
 	# Os mortos: Kull caiu do telhado ao sul da casa (a luta lá em cima); os outros no
@@ -3092,7 +3099,7 @@ func _manha_sangue() -> void:
 		var p: Vector3 = par[0]
 		p.y = _chao_em(p.x, p.z)
 		par[0] = p
-		_poca(pocas, "SangueSob", p + Vector3(0.1, 0, 0.1), 0.55, sangue, mat_sangue, no_chao, rng)
+		_poca(pocas, "SangueSob", p + Vector3(0.1, 0, 0.1), 0.42, sangue, mat_sangue, no_chao, rng)
 
 	# O telhado: as duas águas andáveis (os mesmos blocos do telhado de
 	# _telhado_casa), paredes invisíveis nas beiras e nas empenas, as chaminés.
@@ -3273,7 +3280,7 @@ func _poca(pai: Node, nome: String, c: Vector3, raio: float, cor: Color, mat: Ma
 	var n := 18
 	var raios: Array[float] = []
 	for k in n:
-		raios.append(raio * rng.randf_range(0.6, 1.25))
+		raios.append(raio * rng.randf_range(0.45, 1.35))
 	var meio := Vector3(c.x, float(altura.call(c.x, c.z)) + 0.014, c.z)
 	for k in n:
 		var a0 := TAU * k / n
